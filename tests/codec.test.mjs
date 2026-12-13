@@ -69,7 +69,7 @@ test('plain anchors are distinct from malformed or oversized settings payloads',
 });
 
 test('rejects unsupported schemas, unknown enums, wrong types, and invalid PP', () => {
-  const cases = [null, [], {}, {...payload(), v: 2}, {...payload(), catalog: 'future'},
+  const cases = [null, [], {}, {...payload(), v: 3}, {...payload(), catalog: 'future'},
     {...payload(), section: 'track'}, {...payload(), method: 'advanced'}, {...payload(), extra: true},
     {...payload(), allocation: 'unknown'}, {...payload(), settings: null},
     ...[{basePp:'500'}, {basePp:501}, {basePp:90}, {basePp:1001}, {basePp:500.5},
