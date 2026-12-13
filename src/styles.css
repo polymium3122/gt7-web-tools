@@ -1,6 +1,6 @@
 :root { font-family: Inter, "Segoe UI", Arial, sans-serif; color: #f4f5ef; background: #101213; font-synthesis: none; color-scheme: dark; line-height: 1.5; }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; }
+body { margin: 0; }
 .skip-link { position: absolute; left: 1rem; top: -6rem; padding: .8rem 1rem; background: #dce977; color: #101213; z-index: 2; }
 .skip-link:focus { top: 1rem; }
 :focus-visible { outline: 2px solid white; outline-offset: 5px; }
@@ -25,6 +25,30 @@ dd, .setting-card strong { display: block; margin: .7rem 0 0; font-size: 1.65rem
 .method-note { position: absolute; right: 1.7rem; top: 50%; transform: translateY(-50%); color: #b6bdbb; font-size: .875rem; max-width: 32%; }
 .unit { font-size: .875rem; color: #b6bdbb; margin-left: .5rem; letter-spacing: 0; }
 .milestone-note { font-size: .875rem; color: #b6bdbb; margin: 1.3rem 0 0; }
+label { display: block; color: #c2c8c5; font-size: .9rem; font-weight: 500; }
+button, input, select { font: inherit; }
+select { width: 100%; margin-top: .6rem; padding: .65rem 2rem .65rem 0; background: transparent; color: #dce977; border: 0; border-bottom: 1px solid #535d60; font-size: 1.2rem; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'%3E%3Cpath d='m1 1 6 6 6-6' fill='none' stroke='%23c2c8c5' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .4rem center; }
+option { background: #171b1d; color: #f4f5ef; }
+.pp-value { display: flex; align-items: center; margin-top: .6rem; }
+input[type="number"] { min-width: 0; width: 7rem; padding: .4rem .6rem; border: 1px solid #535d60; border-radius: 4px; background: #101213; color: #dce977; font-size: 1.5rem; }
+input[aria-invalid="true"] { border-color: #ffa8a0; }
+.slider-controls { display: flex; gap: .8rem; align-items: center; margin-top: 1rem; }
+input[type="range"] { min-width: 0; flex: 1; accent-color: #dce977; height: 44px; cursor: pointer; }
+button { min-height: 44px; padding: .6rem 1rem; border: 1px solid #647075; border-radius: 5px; background: #22292c; color: #f4f5ef; cursor: pointer; }
+button:hover:not(:disabled) { background: #323d40; border-color: #dce977; }
+button:disabled { opacity: .45; cursor: default; }
+.slider-controls button { width: 44px; padding: 0; font-size: 1.4rem; }
+.field-hint { margin: .5rem 0 0; color: #b6bdbb; font-size: .875rem; }
+.field-error { margin: .5rem 0 0; color: #ffa8a0; font-size: .875rem; }
+.field-error:empty { display: none; }
+.form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.3rem; }
+.form-actions .field-hint { margin: 0; }
+dialog { width: min(100% - 2rem, 460px); max-height: calc(100% - 2rem); padding: 1.5rem; border: 1px solid #647075; border-radius: 8px; background: #171b1d; color: #f4f5ef; }
+dialog::backdrop { background: #000b; }
+dialog p { color: #c2c8c5; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; margin-top: 1.5rem; }
+.primary-button { background: #dce977; color: #101213; border-color: #dce977; }
+.primary-button:hover:not(:disabled) { background: #ecf6a4; }
 footer { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid #34383a; padding-block: 1.4rem 2rem; margin-top: 4rem; color: #a6afab; font-size: .8rem; }
 @media (max-width: 600px) {
   .masthead, main, footer { width: calc(100% - 2rem); }

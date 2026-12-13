@@ -15,7 +15,7 @@ Open the Local URL printed by Vite. Check types with `npm run check`, run domain
 
 ## Current milestone
 
-Foundation: responsive read-only overview of Basic defaults, typed state/defaults for all three methods, option catalogs, and the archived official site's 78 manufacturer IDs/labels. Editable Basic controls and validation are the next increment, followed by URL sharing, Theme, Advanced, and verification. No disabled or nonfunctional share buttons are presented.
+Basic Settings is editable: native car-type, PP-range, and allocation selections; a synchronized Base PP slider and numeric input; step buttons; inline validation; and a confirmed reset. Invalid numeric drafts stay visible without silently changing the saved in-memory value. Moving the slider repairs an invalid draft. Reset cancellation/Escape preserves edits. Reloading starts from defaults; URL sharing is the next increment, followed by Theme, Advanced, and verification. The creation method stays fixed to Basic until those modes are implemented. No disabled or nonfunctional share buttons are presented.
 
 Manufacturer IDs and labels originate from `../tools/data/initial-snapshot/manufacturers.json`; provenance is in `src/domain/manufacturers.ts`. In-game roster equivalence remains pending. Gr.N/Gr.X are not game options. Car imagery and brand presentation are excluded; the future Manufacturer filter is textual. Track settings and the car-list replacement remain deferred.
 
