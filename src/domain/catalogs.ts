@@ -90,5 +90,5 @@ export const basePp = { min: 100, max: 1000, step: 10 } as const;
 export const maximumCars = { min: 1, max: 16, step: 1 } as const;
 export const ppLimits: readonly (number | null)[] = [null, ...Array.from({ length: 91 }, (_, i) => 100 + i * 10)];
 export const yearLowerLimits: readonly (number | null)[] = [null, ...Array.from({ length: 106 }, (_, i) => 1930 + i)];
-// Upper-year endpoints are unresolved in the supplied specification.
-// Do not invent that slider's numeric domain before verification.
+// User reconfirmed the repeated final 2034 position on 2026-12-14.
+export const yearUpperLimits: readonly (number | null)[] = [...Array.from({ length: 106 }, (_, i) => 1929 + i), 2034, null];

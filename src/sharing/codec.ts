@@ -1,6 +1,9 @@
 import { validateBasicSettings } from '../domain/validation.ts';
 import type { EditorState } from '../domain/types.ts';
 import { allocations, themes } from '../domain/catalogs.ts';
+import { yearUpperLimits } from '../domain/catalogs.ts';
+import { createDefaultState } from '../domain/defaults.ts';
+import { multiCatalogs, packSelection, unpackSelection, validateAdvanced, type MultiKey } from '../domain/advanced.ts';
 
 // An application catalog revision, not a claimed game update number.
 export const CATALOG = 'gt7-2026-12-14';
@@ -19,7 +22,20 @@ export interface ThemeSnapshot extends Omit<BasicSnapshot, 'method' | 'settings'
   method: 'theme';
   settings: EditorState['theme'];
 }
-export type Snapshot = BasicSnapshot | ThemeSnapshot;
+export interface AdvancedSnapshot extends Omit<BasicSnapshot, 'method' | 'settings'> {
+  method: 'advanced';
+  settings: EditorState['advanced'];
+}
+export type Snapshot = BasicSnapshot | ThemeSnapshot | AdvancedSnapshot;
+
+function packAdvanced(settings: EditorState['advanced']): Record<string, unknown> {
+  const errors = validateAdvanced(settings, yearUpperLimits);
+  if (errors.length) throw new Error(errors.join(' '));
+  const packed: Record<string, unknown> = { ...settings };
+  for (const key of Object.keys(multiCatalogs) as MultiKey[]) packed[key] = packSelection(settings[key], multiCatalogs[key]);
+  if (settings.tireType === 'default') delete packed.tireCompound;
+  return packed;
+}
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -36,6 +52,23 @@ function validate(value: unknown): Snapshot {
   if (value.v !== 1) throw new Error('This settings link uses an unsupported format version.');
   if (value.catalog !== CATALOG) throw new Error('This settings link uses an unsupported catalog revision.');
   if (value.section !== 'shuffle-race') throw new Error('This link is not for Shuffle Race Settings.');
+  if (value.method === 'advanced') {
+    if (!record(value.settings) || !allocations.some(item => item.id === value.allocation)) {
+      throw new Error('This settings link contains invalid Advanced setting values.');
+    }
+    const defaults = createDefaultState().advanced;
+    const raw = value.settings;
+    const keys = Object.keys(defaults).filter(key => key !== 'tireCompound' || raw.tireType !== 'default');
+    if (!exactKeys(value.settings, keys)) throw new Error('This settings link has invalid Advanced fields.');
+    const settings = { ...defaults, ...value.settings } as EditorState['advanced'];
+    for (const key of Object.keys(multiCatalogs) as MultiKey[]) {
+      Object.assign(settings, { [key]: unpackSelection(value.settings[key], multiCatalogs[key]) });
+    }
+    const errors = validateAdvanced(settings, yearUpperLimits);
+    if (errors.length) throw new Error(`This settings link is invalid. ${errors.join(' ')}`);
+    return { v: 1, catalog: CATALOG, section: 'shuffle-race', method: 'advanced',
+      allocation: value.allocation as EditorState['allocation'], settings };
+  }
   if (value.method === 'theme') {
     const theme = value.settings;
     if (!record(theme) || !exactKeys(theme, ['theme']) ||
@@ -47,7 +80,7 @@ function validate(value: unknown): Snapshot {
       allocation: value.allocation as EditorState['allocation'],
       settings: { theme: theme.theme as EditorState['theme']['theme'] } };
   }
-  if (value.method !== 'basic') throw new Error('This version of the page supports Basic and Theme Settings links only.');
+  if (value.method !== 'basic') throw new Error('This settings link uses an unsupported creation method.');
   const basic = value.settings;
   if (!record(basic) || !exactKeys(basic, ['carTypes', 'basePp', 'ppRange']) ||
       typeof basic.carTypes !== 'string' || typeof basic.basePp !== 'number' ||
@@ -73,6 +106,12 @@ export function encodeSnapshot(basic: EditorState['basic'], allocation: EditorSt
 
 export function encodeActiveSnapshot(state: EditorState): string {
   if (state.method === 'basic') return encodeSnapshot(state.basic, state.allocation);
+  if (state.method === 'advanced') {
+    const packed = { v: 1, catalog: CATALOG, section: 'shuffle-race', method: 'advanced',
+      allocation: state.allocation, settings: packAdvanced(state.advanced) };
+    validate(packed);
+    return '#settings=' + encodeURIComponent(JSON.stringify(packed));
+  }
   const snapshot = validate({ v: 1, catalog: CATALOG, section: 'shuffle-race',
     method: state.method, allocation: state.allocation, settings: state.theme });
   return '#settings=' + encodeURIComponent(JSON.stringify(snapshot));

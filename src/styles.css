@@ -69,3 +69,16 @@ footer { display: flex; justify-content: space-between; gap: 1rem; border-top: 1
   .method-note { position: static; transform: none; max-width: none; display: block; margin-top: .6rem; }
   footer { margin-top: 3rem; }
 }
+
+[hidden] { display: none !important; }
+.advanced-fields { display: contents; }
+.method-card { padding-right: 1.7rem; }
+.slider-value { display: block; color: #dce977; font-size: 1.5rem; margin-top: .6rem; }
+.advanced-fields input[type="range"] { width: 100%; display: block; }
+.multi-trigger { display: block; width: 100%; margin-top: .6rem; text-align: left; color: #dce977; }
+.selection-dialog { width: min(100% - 2rem, 520px); }
+.selection-list { max-height: 45vh; overflow-y: auto; margin-top: 1rem; }
+.selection-list label { display: flex; align-items: center; gap: .75rem; min-height: 44px; padding: .5rem; cursor: pointer; }
+.selection-list input { width: 20px; height: 20px; accent-color: #dce977; flex-shrink: 0; }
+.selection-list hr { border: 0; border-top: 1px solid #535d60; }
+input[type="search"] { width: 100%; min-height: 44px; margin-top: .5rem; padding: .65rem; background: #101213; color: #f4f5ef; border: 1px solid #647075; border-radius: 4px; }

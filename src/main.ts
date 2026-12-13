@@ -3,6 +3,9 @@ import { createDefaultState } from './domain/defaults.ts';
 import { allocations, basicCarTypes, basePp, ppRanges, themes } from './domain/catalogs.ts';
 import { validateBasePp } from './domain/validation.ts';
 import { createActiveShareUrl, decodeSnapshot, encodeActiveSnapshot } from './sharing/codec.ts';
+import { mountAdvanced } from './ui/advanced-editor.ts';
+import { validateAdvanced } from './domain/advanced.ts';
+import { yearUpperLimits } from './domain/catalogs.ts';
 import { copyText } from './sharing/clipboard.ts';
 
 const state = createDefaultState();
@@ -29,7 +32,7 @@ app.innerHTML = `
       <form id="basic-form" novalidate>
         <fieldset id="editor-fields">
         <div class="settings-grid">
-          <div class="setting-card method-card"><label for="creation-method">Car List Creation Method</label><select id="creation-method" aria-describedby="method-note"><option value="basic">Basic Settings</option><option value="advanced" disabled>Advanced Settings (coming next)</option><option value="theme">Select from Theme</option></select><span id="method-note" class="method-note">Advanced Settings will follow.</span></div>
+          <div class="setting-card method-card"><label for="creation-method">Car List Creation Method</label><select id="creation-method"><option value="basic">Basic Settings</option><option value="advanced">Advanced Settings</option><option value="theme">Select from Theme</option></select></div>
           <div class="setting-card" data-basic><label for="car-types">Car Types</label><select id="car-types">${options(basicCarTypes, state.basic.carTypes)}</select></div>
           <div class="setting-card pp-card" data-basic>
             <label for="base-pp">Base PP</label>
@@ -44,11 +47,13 @@ app.innerHTML = `
           </div>
           <div class="setting-card" data-basic><label for="pp-range">PP Range</label><select id="pp-range">${options(ppRanges, state.basic.ppRange)}</select></div>
           <div class="setting-card" id="theme-card" hidden><label for="theme">Theme</label><select id="theme">${options(themes, state.theme.theme)}</select></div>
+          <div id="advanced-fields" class="advanced-fields" hidden></div>
           <div class="setting-card"><label for="allocation">Car Allocation Method</label><select id="allocation">${options(allocations, state.allocation)}</select></div>
         </div>
         <div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="reset-basic" type="button" class="secondary-button">Reset Basic Settings</button><p id="reset-status" class="field-hint" role="status"></p></div>
         </fieldset>
       </form>
+      <p id="advanced-error" class="field-error" role="alert"></p>
       <p id="share-status" class="field-hint" role="status"></p>
       <div id="share-output" class="share-output" hidden><label for="share-url">Share link</label><textarea id="share-url" readonly rows="4" spellcheck="false"></textarea><p class="field-hint">This link is a snapshot. Later edits won’t change what it opens.</p></div>
       <p class="milestone-note">Copy a link to keep or share these settings. Other edits stay in this page until you reload it.</p>
@@ -81,9 +86,18 @@ const dialog = get<HTMLDialogElement>('reset-dialog');
 let linkedSnapshot: string | null = null;
 let loadFailed = false;
 let copying = false;
+const advancedEditor = mountAdvanced(get('advanced-fields'), () => state.advanced, () => {
+  get('reset-status').textContent = '';
+  updateStatus();
+});
+
+function modeLabel(): string {
+  return state.method === 'advanced' ? 'Advanced' : state.method === 'theme' ? 'Theme' : 'Basic';
+}
 
 function activeError(): string | null {
-  return state.method === 'basic' ? validateBasePp(ppInput.valueAsNumber) : null;
+  return state.method === 'advanced' ? validateAdvanced(state.advanced, yearUpperLimits).join(' ') || null
+    : state.method === 'basic' ? validateBasePp(ppInput.valueAsNumber) : null;
 }
 
 function syncMethod(): void {
@@ -95,16 +109,15 @@ function syncMethod(): void {
   });
   get('theme-card').hidden = state.method !== 'theme';
   theme.disabled = state.method !== 'theme';
-  const label = state.method === 'theme' ? 'Theme Settings' : 'Basic Settings';
+  get('advanced-fields').hidden = state.method !== 'advanced';
+  const label = `${modeLabel()} Settings`;
   get('reset-basic').textContent = `Reset ${label}`;
   get('reset-title').textContent = `Reset ${label}?`;
-  get('reset-description').textContent = state.method === 'theme'
-    ? 'Restore Historic Cars and the default car allocation method. Your Basic Settings draft will be kept.'
-    : 'Restore the default car types, Base PP, PP range, and car allocation method. Your Theme draft will be kept.';
+  get('reset-description').textContent = `Restore default ${modeLabel()} settings and car allocation. Other method drafts will be kept.`;
   updateStatus();
 }
 method.addEventListener('change', () => {
-  if (method.value !== 'basic' && method.value !== 'theme') return;
+  if (method.value !== 'basic' && method.value !== 'theme' && method.value !== 'advanced') return;
   state.method = method.value;
   get('reset-status').textContent = '';
   syncMethod();
@@ -120,7 +133,8 @@ function updateStatus(): void {
   const error = activeError();
   const defaults = createDefaultState();
   const modified = state.method !== defaults.method || JSON.stringify(state.basic) !== JSON.stringify(defaults.basic) || state.allocation !== defaults.allocation;
-  get('configuration-status').textContent = error ? 'Check Base PP' : modified ? 'Modified configuration' : 'Default configuration';
+  get('advanced-error').textContent = state.method === 'advanced' ? error ?? '' : '';
+  get('configuration-status').textContent = error ? state.method === 'advanced' ? 'Check Advanced Settings' : 'Check Base PP' : modified ? 'Modified configuration' : 'Default configuration';
   decrease.disabled = state.method !== 'basic' || error !== null || state.basic.basePp <= basePp.min;
   increase.disabled = state.method !== 'basic' || error !== null || state.basic.basePp >= basePp.max;
   get<HTMLButtonElement>('copy-link').disabled = error !== null || loadFailed || copying;
@@ -187,7 +201,8 @@ dialog.addEventListener('close', () => {
   if (dialog.returnValue !== 'reset') return;
   const defaults = createDefaultState();
   if (state.method === 'basic') state.basic = defaults.basic;
-  else state.theme = defaults.theme;
+  else if (state.method === 'theme') state.theme = defaults.theme;
+  else state.advanced = defaults.advanced;
   state.allocation = defaults.allocation;
   clearLink();
   carTypes.value = state.basic.carTypes;
@@ -195,8 +210,9 @@ dialog.addEventListener('close', () => {
   allocation.value = state.allocation;
   theme.value = state.theme.theme;
   if (state.method === 'basic') setPp(state.basic.basePp);
+  advancedEditor.sync();
   syncMethod();
-  get('reset-status').textContent = `${state.method === 'theme' ? 'Theme' : 'Basic'} Settings restored to defaults.`;
+  get('reset-status').textContent = `${modeLabel()} Settings restored to defaults.`;
 });
 
 function clearLink(): void {
@@ -208,6 +224,7 @@ function clearLink(): void {
 
 function loadFromLocation(): void {
   if (dialog.open) dialog.close('cancel');
+  advancedEditor.close();
   get('load-error').hidden = true;
   get('share-output').hidden = true;
   get('share-status').textContent = '';
@@ -218,16 +235,18 @@ function loadFromLocation(): void {
   state.method = defaults.method;
   state.basic = defaults.basic;
   state.theme = defaults.theme;
+  state.advanced = defaults.advanced;
   state.allocation = defaults.allocation;
   try {
     const snapshot = decodeSnapshot(location.hash);
     if (snapshot) {
       state.method = snapshot.method;
       if (snapshot.method === 'basic') state.basic = snapshot.settings;
-      else state.theme = snapshot.settings;
+      else if (snapshot.method === 'theme') state.theme = snapshot.settings;
+      else state.advanced = snapshot.settings;
       state.allocation = snapshot.allocation;
       linkedSnapshot = encodeActiveSnapshot(state);
-      get('share-status').textContent = `Shared ${state.method === 'theme' ? 'Theme' : 'Basic'} Settings loaded.`;
+      get('share-status').textContent = `Shared ${modeLabel()} Settings loaded.`;
     }
   } catch (error) {
     loadFailed = true;
@@ -239,6 +258,7 @@ function loadFromLocation(): void {
   ppRange.value = state.basic.ppRange;
   allocation.value = state.allocation;
   theme.value = state.theme.theme;
+  advancedEditor.sync();
   setPp(state.basic.basePp);
   syncMethod();
   if (loadFailed) get('configuration-status').textContent = 'Settings link could not be loaded';
