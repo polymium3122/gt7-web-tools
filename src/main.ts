@@ -6,6 +6,7 @@ import { createActiveShareUrl, decodeSnapshot, encodeActiveSnapshot } from './sh
 import { mountAdvanced } from './ui/advanced-editor.ts';
 import { validateAdvanced } from './domain/advanced.ts';
 import { yearUpperLimits } from './domain/catalogs.ts';
+import { settingsText } from './sharing/text.ts';
 import { copyText } from './sharing/clipboard.ts';
 
 const state = createDefaultState();
@@ -50,13 +51,15 @@ app.innerHTML = `
           <div id="advanced-fields" class="advanced-fields" hidden></div>
           <div class="setting-card"><label for="allocation">Car Allocation Method</label><select id="allocation">${options(allocations, state.allocation)}</select></div>
         </div>
-        <div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="reset-basic" type="button" class="secondary-button">Reset Basic Settings</button><p id="reset-status" class="field-hint" role="status"></p></div>
+        <div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="copy-settings" type="button" class="secondary-button">Copy Settings</button><button id="reset-basic" type="button" class="secondary-button">Reset Basic Settings</button><p id="reset-status" class="field-hint" role="status"></p></div>
         </fieldset>
       </form>
       <p id="advanced-error" class="field-error" role="alert"></p>
       <p id="share-status" class="field-hint" role="status"></p>
       <div id="share-output" class="share-output" hidden><label for="share-url">Share link</label><textarea id="share-url" readonly rows="4" spellcheck="false"></textarea><p class="field-hint">This link is a snapshot. Later edits won’t change what it opens.</p></div>
-      <p class="milestone-note">Copy a link to keep or share these settings. Other edits stay in this page until you reload it.</p>
+      <p id="text-status" class="field-hint" role="status"></p>
+      <div id="text-output" class="share-output" hidden><label for="settings-text">Settings text</label><textarea id="settings-text" readonly rows="10" spellcheck="false"></textarea><p class="field-hint">Paste this text into a message to share the current settings.</p></div>
+      <p class="milestone-note">Copy a link or readable settings text to share your setup. Other edits stay in this page until you reload it.</p>
     </section>
     <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
       <h2 id="reset-title">Reset Basic Settings?</h2>
@@ -86,6 +89,7 @@ const dialog = get<HTMLDialogElement>('reset-dialog');
 let linkedSnapshot: string | null = null;
 let loadFailed = false;
 let copying = false;
+let exportedText: string | null = null;
 const advancedEditor = mountAdvanced(get('advanced-fields'), () => state.advanced, () => {
   get('reset-status').textContent = '';
   updateStatus();
@@ -138,15 +142,29 @@ function updateStatus(): void {
   decrease.disabled = state.method !== 'basic' || error !== null || state.basic.basePp <= basePp.min;
   increase.disabled = state.method !== 'basic' || error !== null || state.basic.basePp >= basePp.max;
   get<HTMLButtonElement>('copy-link').disabled = error !== null || loadFailed || copying;
+  get<HTMLButtonElement>('copy-settings').disabled = error !== null || loadFailed || copying;
   const matchesLink = !error && linkedSnapshot === encodeActiveSnapshot(state);
   get('link-state').textContent = loadFailed ? '' : linkedSnapshot
     ? matchesLink ? 'These settings match the current link.' : 'Changes are not in the current link. Copy a new link to share them.'
     : '';
+  if (loadFailed || error || (exportedText !== null && exportedText !== currentText())) clearTextOutput();
   if (!matchesLink) {
     get('share-output').hidden = true;
     get<HTMLTextAreaElement>('share-url').value = '';
     get('share-status').textContent = '';
   }
+}
+
+function clearTextOutput(): void {
+  exportedText = null;
+  get('text-output').hidden = true;
+  get<HTMLTextAreaElement>('settings-text').value = '';
+  get('text-status').textContent = '';
+}
+
+function currentText(): string {
+  const matches = linkedSnapshot === encodeActiveSnapshot(state);
+  return settingsText(state, matches ? location.href : undefined);
 }
 
 function setPp(value: number): void {
@@ -225,6 +243,7 @@ function clearLink(): void {
 function loadFromLocation(): void {
   if (dialog.open) dialog.close('cancel');
   advancedEditor.close();
+  clearTextOutput();
   get('load-error').hidden = true;
   get('share-output').hidden = true;
   get('share-status').textContent = '';
@@ -297,6 +316,26 @@ get('copy-link').addEventListener('click', async () => {
   if (!copied) {
     get<HTMLTextAreaElement>('share-url').focus();
     get<HTMLTextAreaElement>('share-url').select();
+  }
+});
+
+get('copy-settings').addEventListener('click', async () => {
+  if (loadFailed || copying || activeError()) return;
+  const text = currentText();
+  copying = true;
+  updateStatus();
+  const copied = await copyText(text, navigator.clipboard);
+  copying = false;
+  updateStatus();
+  // Settings or their matching link can change while clipboard permission is pending.
+  if (loadFailed || activeError() || text !== currentText()) return;
+  exportedText = text;
+  get<HTMLTextAreaElement>('settings-text').value = text;
+  get('text-output').hidden = false;
+  get('text-status').textContent = copied ? 'Settings text copied.' : 'Automatic copying was unavailable. Select and copy the settings text below.';
+  if (!copied) {
+    get<HTMLTextAreaElement>('settings-text').focus();
+    get<HTMLTextAreaElement>('settings-text').select();
   }
 });
 

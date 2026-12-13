@@ -34,7 +34,7 @@ export function validateAdvanced(value: Advanced, upperYears: readonly (number |
 
 // Explicit inclusion/exclusion IDs avoid encoding the whole manufacturer roster.
 export function packSelection(selection: Selection<string>, items: readonly Item[]): unknown {
-  if (selection === 'all') return 'all';
+  if (selection === 'all' || selection.length === items.length) return 'all';
   const include = items.filter(item => selection.includes(item.id)).map(item => item.id);
   const exclude = items.filter(item => !selection.includes(item.id)).map(item => item.id);
   const a = { include }, b = { exclude };

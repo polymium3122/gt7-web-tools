@@ -21,6 +21,12 @@ Multi-select dialogs commit with OK; Cancel/Escape discard changes. All applies 
 
 Copy Share Link updates the address without navigation. Opening a link restores the active settings; later edits are marked as outside the link. A selectable link is offered when clipboard access is unavailable. Reset clears the settings fragment.
 
+## Readable settings text
+
+Copy Settings exports the active method and every effective value in editor order, with allocation last. Multi-select subsets use full labels in catalog order; complete sets read All. Default tires report the compound as Not applicable (Default tires), preserving the stored draft. Inactive mode drafts are omitted. The unusual in-game year ranges are retained exactly as supplied.
+
+An existing share link is included only when it restores the current effective settings. Copy Settings itself does not create or update the URL. Invalid active inputs or a rejected settings link block both copy actions. The generated text appears in a read-only field for review and manual copying if clipboard access fails; it clears when settings or the included link change. Pending clipboard results are not presented as current after edits/navigation.
+
 ## Settings URLs
 
 Serve `dist/` using HTTP/HTTPS (for example GitHub Pages or `npm run preview`), not `file://`. Links use `#settings=<URI-encoded JSON>` and preserve the host's project base path. The snapshot records version 1, application catalog `gt7-2026-12-14`, section, method, allocation, and every effective value for the active mode. Hidden method drafts are excluded. No backend, storage, or URL shortener is involved. A plain `#settings` remains a section anchor.
