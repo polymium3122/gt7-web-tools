@@ -1,12 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CATALOG, createShareUrl, decodeSnapshot, encodeSnapshot } from '../src/sharing/codec.ts';
+import { CATALOG, createShareUrl, decodeSnapshot, encodeSnapshot, encodeActiveSnapshot, createActiveShareUrl } from '../src/sharing/codec.ts';
 import { createDefaultState } from '../src/domain/defaults.ts';
-import { basicCarTypes, ppRanges, allocations } from '../src/domain/catalogs.ts';
+import { basicCarTypes, ppRanges, allocations, themes } from '../src/domain/catalogs.ts';
 
 const defaults = createDefaultState();
 const fragment = value => '#settings=' + encodeURIComponent(JSON.stringify(value));
 const payload = () => decodeSnapshot(encodeSnapshot(defaults.basic, defaults.allocation));
+
+test('Theme snapshots round trip every theme and allocation without inactive drafts', () => {
+  const state = createDefaultState();
+  state.method = 'theme';
+  state.basic.basePp = 731; // An inactive invalid draft must not block sharing.
+  for (const theme of themes) for (const allocation of allocations) {
+    state.theme.theme = theme.id;
+    state.allocation = allocation.id;
+    const snapshot = decodeSnapshot(encodeActiveSnapshot(state));
+    assert.equal(snapshot.method, 'theme');
+    assert.equal(snapshot.allocation, allocation.id);
+    assert.deepEqual(snapshot.settings, { theme: theme.id });
+    const url = new URL(createActiveShareUrl('https://example.github.io/project/?x=1', state));
+    assert.equal(url.pathname, '/project/');
+    assert.equal(url.search, '?x=1');
+    assert.deepEqual(decodeSnapshot(url.hash), snapshot);
+  }
+  assert.throws(() => createActiveShareUrl('file:///D:/index.html', state));
+  state.method = 'basic';
+  assert.throws(() => encodeActiveSnapshot(state));
+  state.basic = defaults.basic;
+  assert.equal(encodeActiveSnapshot(state), encodeSnapshot(state.basic, state.allocation));
+});
+
+test('rejects malformed Theme snapshots without accepting partial values', () => {
+  const theme = { ...payload(), method: 'theme', settings: { theme: 'historic' } };
+  for (const change of [{ settings: null }, { settings: {} }, { settings: { theme: 'unknown' } },
+    { settings: { theme: ['historic'] } }, { settings: { theme: 'historic', basePp: 500 } },
+    { allocation: 'unknown' }]) {
+    assert.throws(() => decodeSnapshot(fragment({ ...theme, ...change })));
+  }
+});
 
 test('Basic settings round trip all enum combinations and PP boundaries', () => {
   for (const car of basicCarTypes) for (const range of ppRanges) for (const allocation of allocations) {

@@ -1,8 +1,8 @@
 import './styles.css';
 import { createDefaultState } from './domain/defaults.ts';
-import { allocations, basicCarTypes, basePp, ppRanges } from './domain/catalogs.ts';
+import { allocations, basicCarTypes, basePp, ppRanges, themes } from './domain/catalogs.ts';
 import { validateBasePp } from './domain/validation.ts';
-import { createShareUrl, decodeSnapshot, encodeSnapshot } from './sharing/codec.ts';
+import { createActiveShareUrl, decodeSnapshot, encodeActiveSnapshot } from './sharing/codec.ts';
 import { copyText } from './sharing/clipboard.ts';
 
 const state = createDefaultState();
@@ -29,9 +29,9 @@ app.innerHTML = `
       <form id="basic-form" novalidate>
         <fieldset id="editor-fields">
         <div class="settings-grid">
-          <div class="setting-card method-card"><span class="setting-label">Car List Creation Method</span><strong>Basic Settings</strong><span class="method-note">Advanced and Theme modes will follow.</span></div>
-          <div class="setting-card"><label for="car-types">Car Types</label><select id="car-types">${options(basicCarTypes, state.basic.carTypes)}</select></div>
-          <div class="setting-card pp-card">
+          <div class="setting-card method-card"><label for="creation-method">Car List Creation Method</label><select id="creation-method" aria-describedby="method-note"><option value="basic">Basic Settings</option><option value="advanced" disabled>Advanced Settings (coming next)</option><option value="theme">Select from Theme</option></select><span id="method-note" class="method-note">Advanced Settings will follow.</span></div>
+          <div class="setting-card" data-basic><label for="car-types">Car Types</label><select id="car-types">${options(basicCarTypes, state.basic.carTypes)}</select></div>
+          <div class="setting-card pp-card" data-basic>
             <label for="base-pp">Base PP</label>
             <div class="pp-value"><input id="base-pp" type="number" min="100" max="1000" step="10" value="500" aria-describedby="pp-hint pp-error" /><span class="unit">PP</span></div>
             <div class="slider-controls">
@@ -42,7 +42,8 @@ app.innerHTML = `
             <p id="pp-hint" class="field-hint">100–1000 PP, in steps of 10.</p>
             <p id="pp-error" class="field-error" aria-live="polite"></p>
           </div>
-          <div class="setting-card"><label for="pp-range">PP Range</label><select id="pp-range">${options(ppRanges, state.basic.ppRange)}</select></div>
+          <div class="setting-card" data-basic><label for="pp-range">PP Range</label><select id="pp-range">${options(ppRanges, state.basic.ppRange)}</select></div>
+          <div class="setting-card" id="theme-card" hidden><label for="theme">Theme</label><select id="theme">${options(themes, state.theme.theme)}</select></div>
           <div class="setting-card"><label for="allocation">Car Allocation Method</label><select id="allocation">${options(allocations, state.allocation)}</select></div>
         </div>
         <div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="reset-basic" type="button" class="secondary-button">Reset Basic Settings</button><p id="reset-status" class="field-hint" role="status"></p></div>
@@ -74,20 +75,56 @@ const increase = get<HTMLButtonElement>('pp-increase');
 const carTypes = get<HTMLSelectElement>('car-types');
 const ppRange = get<HTMLSelectElement>('pp-range');
 const allocation = get<HTMLSelectElement>('allocation');
+const method = get<HTMLSelectElement>('creation-method');
+const theme = get<HTMLSelectElement>('theme');
 const dialog = get<HTMLDialogElement>('reset-dialog');
 let linkedSnapshot: string | null = null;
 let loadFailed = false;
 let copying = false;
 
+function activeError(): string | null {
+  return state.method === 'basic' ? validateBasePp(ppInput.valueAsNumber) : null;
+}
+
+function syncMethod(): void {
+  method.value = state.method;
+  document.querySelectorAll<HTMLElement>('[data-basic]').forEach(card => {
+    card.hidden = state.method !== 'basic';
+    card.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>('input, select, button')
+      .forEach(control => { control.disabled = state.method !== 'basic'; });
+  });
+  get('theme-card').hidden = state.method !== 'theme';
+  theme.disabled = state.method !== 'theme';
+  const label = state.method === 'theme' ? 'Theme Settings' : 'Basic Settings';
+  get('reset-basic').textContent = `Reset ${label}`;
+  get('reset-title').textContent = `Reset ${label}?`;
+  get('reset-description').textContent = state.method === 'theme'
+    ? 'Restore Historic Cars and the default car allocation method. Your Basic Settings draft will be kept.'
+    : 'Restore the default car types, Base PP, PP range, and car allocation method. Your Theme draft will be kept.';
+  updateStatus();
+}
+method.addEventListener('change', () => {
+  if (method.value !== 'basic' && method.value !== 'theme') return;
+  state.method = method.value;
+  get('reset-status').textContent = '';
+  syncMethod();
+});
+theme.addEventListener('change', () => {
+  const option = themes.find(item => item.id === theme.value);
+  if (option) state.theme.theme = option.id;
+  get('reset-status').textContent = '';
+  updateStatus();
+});
+
 function updateStatus(): void {
-  const error = validateBasePp(ppInput.valueAsNumber);
+  const error = activeError();
   const defaults = createDefaultState();
-  const modified = JSON.stringify(state.basic) !== JSON.stringify(defaults.basic) || state.allocation !== defaults.allocation;
+  const modified = state.method !== defaults.method || JSON.stringify(state.basic) !== JSON.stringify(defaults.basic) || state.allocation !== defaults.allocation;
   get('configuration-status').textContent = error ? 'Check Base PP' : modified ? 'Modified configuration' : 'Default configuration';
-  decrease.disabled = error !== null || state.basic.basePp <= basePp.min;
-  increase.disabled = error !== null || state.basic.basePp >= basePp.max;
+  decrease.disabled = state.method !== 'basic' || error !== null || state.basic.basePp <= basePp.min;
+  increase.disabled = state.method !== 'basic' || error !== null || state.basic.basePp >= basePp.max;
   get<HTMLButtonElement>('copy-link').disabled = error !== null || loadFailed || copying;
-  const matchesLink = !error && linkedSnapshot === encodeSnapshot(state.basic, state.allocation);
+  const matchesLink = !error && linkedSnapshot === encodeActiveSnapshot(state);
   get('link-state').textContent = loadFailed ? '' : linkedSnapshot
     ? matchesLink ? 'These settings match the current link.' : 'Changes are not in the current link. Copy a new link to share them.'
     : '';
@@ -149,14 +186,17 @@ get('reset-basic').addEventListener('click', () => { dialog.returnValue = ''; di
 dialog.addEventListener('close', () => {
   if (dialog.returnValue !== 'reset') return;
   const defaults = createDefaultState();
-  state.basic = defaults.basic;
+  if (state.method === 'basic') state.basic = defaults.basic;
+  else state.theme = defaults.theme;
   state.allocation = defaults.allocation;
   clearLink();
   carTypes.value = state.basic.carTypes;
   ppRange.value = state.basic.ppRange;
   allocation.value = state.allocation;
-  setPp(state.basic.basePp);
-  get('reset-status').textContent = 'Basic Settings restored to defaults.';
+  theme.value = state.theme.theme;
+  if (state.method === 'basic') setPp(state.basic.basePp);
+  syncMethod();
+  get('reset-status').textContent = `${state.method === 'theme' ? 'Theme' : 'Basic'} Settings restored to defaults.`;
 });
 
 function clearLink(): void {
@@ -175,15 +215,19 @@ function loadFromLocation(): void {
   loadFailed = false;
   linkedSnapshot = null;
   const defaults = createDefaultState();
+  state.method = defaults.method;
   state.basic = defaults.basic;
+  state.theme = defaults.theme;
   state.allocation = defaults.allocation;
   try {
     const snapshot = decodeSnapshot(location.hash);
     if (snapshot) {
-      state.basic = snapshot.settings;
+      state.method = snapshot.method;
+      if (snapshot.method === 'basic') state.basic = snapshot.settings;
+      else state.theme = snapshot.settings;
       state.allocation = snapshot.allocation;
-      linkedSnapshot = encodeSnapshot(state.basic, state.allocation);
-      get('share-status').textContent = 'Shared Basic Settings loaded.';
+      linkedSnapshot = encodeActiveSnapshot(state);
+      get('share-status').textContent = `Shared ${state.method === 'theme' ? 'Theme' : 'Basic'} Settings loaded.`;
     }
   } catch (error) {
     loadFailed = true;
@@ -194,7 +238,9 @@ function loadFromLocation(): void {
   carTypes.value = state.basic.carTypes;
   ppRange.value = state.basic.ppRange;
   allocation.value = state.allocation;
+  theme.value = state.theme.theme;
   setPp(state.basic.basePp);
+  syncMethod();
   if (loadFailed) get('configuration-status').textContent = 'Settings link could not be loaded';
 }
 
@@ -205,26 +251,26 @@ get('open-defaults').addEventListener('click', () => {
 });
 
 get('copy-link').addEventListener('click', async () => {
-  if (loadFailed || copying || validateBasePp(ppInput.valueAsNumber)) return;
+  if (loadFailed || copying || activeError()) return;
   copying = true;
   let shareUrl: string;
   try {
-    shareUrl = createShareUrl(location.href, state.basic, state.allocation);
+    shareUrl = createActiveShareUrl(location.href, state);
     history.replaceState(null, '', shareUrl);
   } catch (error) {
     copying = false;
     get('share-status').textContent = error instanceof Error ? error.message : 'Unable to create a share link.';
     return;
   }
-  const snapshot = encodeSnapshot(state.basic, state.allocation);
+  const snapshot = encodeActiveSnapshot(state);
   linkedSnapshot = snapshot;
   updateStatus();
   const copied = await copyText(shareUrl, navigator.clipboard);
   copying = false;
   updateStatus();
   // A user may edit or navigate while the clipboard request is pending.
-  if (loadFailed || linkedSnapshot !== snapshot || validateBasePp(ppInput.valueAsNumber) ||
-      encodeSnapshot(state.basic, state.allocation) !== snapshot) return;
+  if (loadFailed || linkedSnapshot !== snapshot || activeError() ||
+      encodeActiveSnapshot(state) !== snapshot) return;
   get<HTMLTextAreaElement>('share-url').value = shareUrl;
   get('share-output').hidden = false;
   get('share-status').textContent = copied ? 'Snapshot link copied.' : 'Automatic copying was unavailable. Select and copy the link below.';
