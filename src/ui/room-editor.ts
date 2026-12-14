@@ -1,7 +1,7 @@
-import { roomFields, roomGroupLabels, roomGroups, weatherDisabled, formatRoomValue, type RoomField, type RoomState } from '../domain/room.ts';
+import { roomFields, roomGroupLabels, roomGroups, weatherDisabled, formatRoomValue, type RoomField, type RoomState, type RoomGroup } from '../domain/room.ts';
 import { weatherOptions } from '../domain/weather.ts';
 
-export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>RoomState,changed:()=>void) {
+export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>RoomState,changed:(group:RoomGroup,key:string)=>void,needsDrivingLineReview:()=>boolean=()=>false) {
   const updates:(()=>void)[]=[];
   for(const group of roomGroups) {
     const section=document.createElement('section'); section.className='room-section';
@@ -20,14 +20,21 @@ export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>Roo
       if(field.kind === 'select') {
         const select=document.createElement('select'); select.id=id;
         for(const option of field.options) select.add(new Option(option.label,option.id));
-        select.addEventListener('change',()=>{values()[key]=select.value;sync();changed();}); card.append(select);
-        updates.push(()=>{select.value=String(values()[key]); select.disabled=disabled();card.classList.toggle('inactive-setting',disabled());});
+        if(group === 'driving' && key === 'drivingLine') {
+          const placeholder=new Option('Choose an option',''); placeholder.disabled=true;placeholder.hidden=true;select.add(placeholder);
+          const note=document.createElement('p');note.className='field-hint';note.id='driving-line-review';
+          note.textContent='This older link uses Off/On. Choose No Limit or Prohibited before sharing.';
+          select.setAttribute('aria-describedby',note.id);card.append(note);
+          updates.push(()=>{note.hidden=!needsDrivingLineReview();select.setAttribute('aria-invalid',String(needsDrivingLineReview()));});
+        }
+        select.addEventListener('change',()=>{values()[key]=select.value;changed(group,key);sync();}); card.append(select);
+        updates.push(()=>{select.value=group === 'driving' && key === 'drivingLine' && needsDrivingLineReview() ? '' : String(values()[key]); select.disabled=disabled();card.classList.toggle('inactive-setting',disabled());});
       } else {
         const input=document.createElement('input'),output=document.createElement('output'); input.type='range'; input.id=id;
         input.min=String(field.kind === 'range' ? field.min : 0); input.max=String(field.kind === 'range' ? field.max : field.values.length-1); input.step=String(field.kind === 'range' ? field.step : 1);
         output.setAttribute('for',id); output.className='slider-value';
         const paint=()=>{output.value=formatRoomValue(field,values()[key]);input.setAttribute('aria-valuetext',output.value);};
-        input.addEventListener('input',()=>{values()[key]=field.kind === 'range' ? input.valueAsNumber : field.values[input.valueAsNumber];paint();changed();});
+        input.addEventListener('input',()=>{values()[key]=field.kind === 'range' ? input.valueAsNumber : field.values[input.valueAsNumber];paint();changed(group,key);});
         card.append(output,input);
         updates.push(()=>{input.value=String(field.kind === 'range' ? values()[key] : field.values.indexOf(Number(values()[key])));input.disabled=disabled();card.classList.toggle('inactive-setting',disabled());paint();});
       }
@@ -42,7 +49,7 @@ export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>Roo
         const box=document.createElement('div'),label=document.createElement('label'),select=document.createElement('select');
         select.id=`weather-slot-${i+1}`;label.htmlFor=select.id;label.textContent=`Slot ${i+1}${i === 0 ? ' — Weather at Start' : i === 5 ? ' — Weather at Finish' : ''}`;
         for(const option of weatherOptions) select.add(new Option(option.label,option.id));
-        select.addEventListener('change',()=>{read().customWeather[i]=select.value;changed();});box.append(label,select);slots.append(box);
+        select.addEventListener('change',()=>{read().customWeather[i]=select.value;changed('weather','customWeather');});box.append(label,select);slots.append(box);
         updates.push(()=>{select.value=read().customWeather[i];});
       }
       updates.push(()=>{custom.disabled=weatherDisabled(read()).customWeather;custom.classList.toggle('inactive-setting',custom.disabled);});

@@ -70,10 +70,10 @@ test('legacy version 1/2 links load Shuffle settings with new room defaults', ()
 
 test('invalid nested/room values reject the entire snapshot without partial restoration', () => {
   const original=wire(createRoomEditorState());
-  for(const patch of [{v:4},{catalog:'future'},{section:'other'},{extra:true},{shuffle:null},{room:null},{shuffle:{...original.shuffle,v:1}}]) {
+  for(const patch of [{v:5},{catalog:'future'},{section:'other'},{extra:true},{shuffle:null},{room:null},{shuffle:{...original.shuffle,v:1}}]) {
     assert.throws(()=>decodeRoomSnapshot(fragment({...original,...patch})));
   }
-  const bad=[['general','participants',17],['general','autoStart',11],['track','trackId','unknown'],['track','laps',0],['race','finishDelay',35],['weather','method','unknown'],['weather','timeSpeed','1'],['penalty','wrongWay',true],['driving','drivingLine','no-limit']];
+  const bad=[['general','participants',17],['general','autoStart',11],['track','trackId','unknown'],['track','laps',0],['race','finishDelay',35],['weather','method','unknown'],['weather','timeSpeed','1'],['penalty','wrongWay',true],['driving','drivingLine','off']];
   for(const [group,key,value] of bad) {
     const changed=structuredClone(original);changed.room[group][key]=value;assert.throws(()=>decodeRoomSnapshot(fragment(changed)));
   }
@@ -93,4 +93,31 @@ test('readable room export is complete, ordered, uses units, and is independent 
   assert.ok(!text.includes('Custom Weather (Start'));
   const saved=encodeRoomSnapshot(state);state.room.general.autoStart=1;assert.ok(roomSettingsText(state).includes('Auto-Start: 1 Minute'));
   assert.equal(decodeRoomSnapshot(saved).room.general.autoStart,0);
+});
+
+
+test('corrected Driving Line Assistance uses No Limit/Prohibited in version 4', () => {
+  const state=createRoomEditorState();
+  assert.equal(state.room.driving.drivingLine,'no-limit');
+  for(const value of ['no-limit','prohibited']) {
+    state.room.driving.drivingLine=value;
+    const saved=wire(state);assert.equal(saved.v,4);
+    const loaded=decodeRoomSnapshot(fragment(saved));
+    assert.equal(loaded.room.driving.drivingLine,value);assert.equal(loaded.needsDrivingLineReview,false);
+    assert.ok(roomSettingsText(state).includes('Driving Line Assistance: '+(value === 'no-limit' ? 'No Limit' : 'Prohibited')));
+  }
+});
+
+test('version 3 preserves other settings and requires Driving Line review without guessing', () => {
+  const state=createRoomEditorState();state.room.track.laps=42;state.basic.basePp=700;
+  for(const value of ['off','on']) {
+    const old=wire(state);old.v=3;old.room.driving.drivingLine=value;
+    const loaded=decodeRoomSnapshot(fragment(old));
+    assert.equal(loaded.needsDrivingLineReview,true);assert.equal(loaded.room.track.laps,42);
+    assert.equal(loaded.shuffle.settings.basePp,700);
+    assert.ok(!roomSettingsText(state,'https://example.com/'+fragment(old)).includes('Share link:'));
+  }
+  const invalid=wire(state);invalid.v=3;
+  assert.throws(()=>decodeRoomSnapshot(fragment(invalid)));
+  invalid.room.driving.drivingLine='unknown';assert.throws(()=>decodeRoomSnapshot(fragment(invalid)));
 });

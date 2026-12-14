@@ -50,7 +50,7 @@ export const roomFields = {
   driving: {
     countersteering: {kind:'select',label:'Countersteering Assistance',options:assistance,default:'no-limit'},
     asm: {kind:'select',label:'Active Stability Management (ASM)',options:assistance,default:'no-limit'},
-    drivingLine: {kind:'select',label:'Driving Line Assistance',options:offOn,default:'off'},
+    drivingLine: {kind:'select',label:'Driving Line Assistance',options:assistance,default:'no-limit'},
     traction: {kind:'select',label:'Traction Control',options:assistance,default:'no-limit'},
     abs: {kind:'select',label:'ABS',options:assistance,default:'no-limit'},
     autoDrive: {kind:'select',label:'Auto-Drive',options:assistance,default:'no-limit'},

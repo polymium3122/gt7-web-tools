@@ -4,7 +4,7 @@ import { createRoomDefaults, validateRoom, roomFields, roomGroups, weatherDisabl
 import { CATALOG, decodeSnapshot, encodeActiveSnapshot, type Snapshot } from './codec.ts';
 
 export type RoomEditorState = EditorState & {room:RoomState};
-export type LoadedRoom = {shuffle:Snapshot; room:RoomState; scope:'room'|'shuffle'};
+export type LoadedRoom = {shuffle:Snapshot; room:RoomState; scope:'room'|'shuffle'; needsDrivingLineReview:boolean};
 export function createRoomEditorState(): RoomEditorState { return {...createDefaultState(),room:createRoomDefaults()}; }
 const prefix = '#settings=';
 function record(value: unknown): value is Record<string,unknown> {return typeof value === 'object' && value !== null && !Array.isArray(value);}
@@ -21,7 +21,7 @@ function packRoom(room:RoomState):Record<string,unknown> {
   return result;
 }
 
-function unpackRoom(raw:unknown):RoomState {
+function unpackRoom(raw:unknown, legacyDrivingLine:boolean):RoomState {
   if(!record(raw) || !record(raw.weather)) throw new Error('Invalid room settings format.');
   const result=createRoomDefaults();
   // Determine the effective schema from the controlling fields, then validate
@@ -37,13 +37,20 @@ function unpackRoom(raw:unknown):RoomState {
     Object.assign(result[group],fields);
   }
   if(!disabled.customWeather) result.customWeather=structuredClone(raw.customWeather) as string[];
+  if(legacyDrivingLine) {
+    const driving=raw.driving;
+    if(!record(driving) || (driving.drivingLine !== 'off' && driving.drivingLine !== 'on')) throw new Error('Invalid legacy Driving Line Assistance.');
+    // Off/On has no established mapping to the corrected domain. Preserve all
+    // other values, and require an explicit UI choice before sharing again.
+    result.driving.drivingLine=createRoomDefaults().driving.drivingLine;
+  }
   const errors=validateRoom(result); if(errors.length) throw new Error(errors.join(' '));
   return result;
 }
 
 export function encodeRoomSnapshot(state:RoomEditorState):string {
   const shuffle=JSON.parse(decodeURIComponent(encodeActiveSnapshot(state).slice(prefix.length)));
-  return prefix+encodeURIComponent(JSON.stringify({v:3,catalog:CATALOG,section:'shuffle-race-room',shuffle,room:packRoom(state.room)}));
+  return prefix+encodeURIComponent(JSON.stringify({v:4,catalog:CATALOG,section:'shuffle-race-room',shuffle,room:packRoom(state.room)}));
 }
 
 export function decodeRoomSnapshot(fragment:string):LoadedRoom|null {
@@ -52,15 +59,15 @@ export function decodeRoomSnapshot(fragment:string):LoadedRoom|null {
   let value:unknown;
   try {value=JSON.parse(decodeURIComponent(fragment.slice(prefix.length)));}
   catch {throw new Error('This settings link is incomplete or malformed.');}
-  if(!record(value) || value.v !== 3) {
+  if(!record(value) || (value.v !== 3 && value.v !== 4)) {
     const shuffle=decodeSnapshot(fragment);
-    return shuffle ? {shuffle,room:createRoomDefaults(),scope:'shuffle'} : null;
+    return shuffle ? {shuffle,room:createRoomDefaults(),scope:'shuffle',needsDrivingLineReview:false} : null;
   }
   if(!keys(value,['v','catalog','section','shuffle','room']) || value.catalog !== CATALOG || value.section !== 'shuffle-race-room') throw new Error('Unsupported or invalid room settings format.');
   if(!record(value.shuffle) || value.shuffle.v !== 2) throw new Error('Invalid Shuffle Race Settings format inside room link.');
   const shuffle=decodeSnapshot(prefix+encodeURIComponent(JSON.stringify(value.shuffle)));
   if(!shuffle) throw new Error('Shuffle Race Settings are missing.');
-  return {shuffle,room:unpackRoom(value.room),scope:'room'};
+  return {shuffle,room:unpackRoom(value.room,value.v === 3),scope:'room',needsDrivingLineReview:value.v === 3};
 }
 
 export function createRoomShareUrl(pageUrl:string,state:RoomEditorState):string {

@@ -12,7 +12,7 @@ test('room defaults follow supplied lobby values and screenshot time defaults', 
   assert.deepEqual(room.customWeather,Array(6).fill('s01'));
   assert.equal(room.race.visibleDamage,'off'); assert.equal(room.race.finishDelay,30);
   assert.equal(room.penalty.correctCourse,'off'); assert.equal(room.penalty.wrongWay,'on'); assert.equal(room.penalty.flags,'on');
-  assert.equal(room.driving.drivingLine,'off');
+  assert.equal(room.driving.drivingLine,'no-limit');
   assert.deepEqual(validateRoom(room),[]);
   const separate = createRoomDefaults(); room.customWeather[0]='r08'; room.general.participants=2;
   assert.equal(separate.customWeather[0],'s01'); assert.equal(separate.general.participants,16);
