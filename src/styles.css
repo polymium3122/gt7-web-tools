@@ -140,6 +140,11 @@ a { color: #dce977; }
 .car-table { width: 100%; border-collapse: collapse; font-size: .95rem; background: #171b1d; }
 .car-table th, .car-table td { text-align: left; padding: 1rem; border-bottom: 1px solid #353b3d; }
 .car-table thead th { color: #b6bdbb; font-size: .875rem; font-weight: 600; background: #22292c; }
+.car-sort { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; padding: .5rem 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; white-space: nowrap; }
+.car-sort:hover:not(:disabled) { background: transparent; color: #dce977; }
+.car-sort-indicator { min-width: 1ch; color: #b6bdbb; }
+.car-table th[aria-sort="ascending"] .car-sort, .car-table th[aria-sort="descending"] .car-sort-indicator,
+.car-table th[aria-sort="descending"] .car-sort, .car-table th[aria-sort="ascending"] .car-sort-indicator { color: #dce977; }
 .car-table tbody th { width: 48%; font-weight: 500; }
 .car-table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .car-table tbody tr:last-child > * { border-bottom: 0; }

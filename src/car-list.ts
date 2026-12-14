@@ -1,6 +1,7 @@
 import './styles.css';
 import { carManufacturers, findCars, carDetails, type Car } from './domain/car-catalog.ts';
 import { copyText } from './sharing/clipboard.ts';
+import { carColumns, nextCarSort, sortCars, type CarSort } from './domain/car-sort.ts';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('Application root is missing');
@@ -31,6 +32,7 @@ let manufacturerId: string | null = null;
 let expanded: string | null = null;
 let renderVersion = 0;
 let copyVersion = 0;
+let sort: CarSort = null;
 
 function copyButton(car: Car) {
   const button = document.createElement('button'); button.type = 'button'; button.className = 'copy-car-name';
@@ -52,7 +54,22 @@ function renderCars(cars: readonly Car[]) {
   const table = document.createElement('table'); table.className = 'car-table';
   const caption = document.createElement('caption'); caption.className = 'visually-hidden'; caption.textContent = heading.textContent;
   const head = document.createElement('thead'), header = document.createElement('tr');
-  for (const label of ['Car name','PP','Year','Drivetrain','Aspiration','Group']) { const th = document.createElement('th'); th.scope = 'col'; th.textContent = label; header.append(th); }
+  for (const {key,label} of carColumns) {
+    const th = document.createElement('th'); th.scope = 'col';
+    const direction = sort?.key === key ? sort.direction : 'none';
+    th.setAttribute('aria-sort',direction);
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'car-sort'; button.dataset.sortKey = key;
+    const title = document.createElement('span'), indicator = document.createElement('span'); title.textContent = label;
+    indicator.className = 'car-sort-indicator'; indicator.setAttribute('aria-hidden','true');
+    indicator.textContent = direction === 'ascending' ? '↑' : direction === 'descending' ? '↓' : '-';
+    const next = nextCarSort(sort,key)?.direction ?? 'default';
+    button.setAttribute('aria-label',`Sort ${label}: ${direction === 'none' ? 'default' : direction}. Activate for ${next}.`);
+    button.append(title,indicator); th.append(button); header.append(th);
+    button.addEventListener('click', () => {
+      sort = nextCarSort(sort,key); render();
+      content.querySelector<HTMLButtonElement>(`button[data-sort-key="${key}"]`)!.focus();
+    });
+  }
   head.append(header); const body = document.createElement('tbody');
   const compact = document.createElement('div'); compact.className = 'car-compact-list';
   for (const car of cars) {
@@ -100,8 +117,9 @@ function render() {
     }
     content.append(grid);
   } else {
-    const cars = findCars(query, manufacturer?.id ?? null);
+    const cars = sortCars(findCars(query, manufacturer?.id ?? null),sort);
     results.textContent = `${cars.length} ${cars.length === 1 ? 'car' : 'cars'}${manufacturer ? ` · ${manufacturer.label}` : ' · All manufacturers'}`;
+    if (sort) results.textContent += ` · ${carColumns.find(column => column.key === sort!.key)!.label} ${sort.direction}`;
     renderCars(cars);
   }
 }
