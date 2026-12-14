@@ -1,5 +1,6 @@
 import { categories, tireTypes, tireCompounds, ppLimits, yearLowerLimits, yearUpperLimits } from '../domain/catalogs.ts';
 import { multiCatalogs, normalizeSelection, type Advanced, type MultiKey, type Item } from '../domain/advanced.ts';
+import { sliderControls } from './slider-controls.ts';
 
 export function mountAdvanced(host: HTMLElement, read: () => Advanced, changed: () => void) {
   const controls: (() => void)[] = [];
@@ -34,8 +35,9 @@ export function mountAdvanced(host: HTMLElement, read: () => Advanced, changed: 
     title.htmlFor = input.id; title.textContent = label; output.setAttribute('for', input.id); output.className = 'slider-value';
     const paint = () => { const value = domain[input.valueAsNumber - offset]; output.value = value === null ? 'No Limit' : String(value); input.setAttribute('aria-valuetext', output.value); };
     input.addEventListener('input', () => { Object.assign(read(), { [key]: domain[input.valueAsNumber - offset] }); paint(); changed(); });
-    box.append(title, output, input);
-    controls.push(() => { input.value = String(domain.indexOf(read()[key]) + offset); paint(); });
+    const buttons = sliderControls(input, label);
+    box.append(title, output, buttons.element);
+    controls.push(() => { input.value = String(domain.indexOf(read()[key]) + offset); paint(); buttons.sync(); });
   }
   select('category', 'Filter by Category', categories);
   slider('maximumCars', 'Maximum No. of Cars', Array.from({length:16}, (_, i) => i + 1));

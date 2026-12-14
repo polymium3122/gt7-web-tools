@@ -37,7 +37,7 @@ input[type="range"] { min-width: 0; flex: 1; accent-color: #dce977; height: 44px
 button { min-height: 44px; padding: .6rem 1rem; border: 1px solid #647075; border-radius: 5px; background: #22292c; color: #f4f5ef; cursor: pointer; }
 button:hover:not(:disabled) { background: #323d40; border-color: #dce977; }
 button:disabled { opacity: .45; cursor: default; }
-.slider-controls button { width: 44px; padding: 0; font-size: 1.4rem; }
+.slider-controls button { width: 44px; flex: 0 0 44px; padding: 0; font-size: 1.4rem; }
 .field-hint { margin: .5rem 0 0; color: #b6bdbb; font-size: .875rem; }
 .field-error { margin: .5rem 0 0; color: #ffa8a0; font-size: .875rem; }
 .field-error:empty { display: none; }
@@ -88,6 +88,7 @@ input[type="search"] { width: 100%; min-height: 44px; margin-top: .5rem; padding
 h3, .shuffle-heading { font-size: 1.4rem; font-weight: 600; margin: 0 0 1.2rem; }
 .shuffle-heading { margin-top: 2.5rem; }
 .room-section input[type="range"] { width: 100%; display: block; }
+.slider-controls input[type="range"] { width: 0; }
 .inactive-setting { opacity: .5; }
 .custom-weather { grid-column: 1 / -1; padding: 1.5rem 1.7rem; border: 1px solid #353b3d; border-radius: 8px; background: #171b1d; }
 .custom-weather summary { cursor: pointer; min-height: 44px; align-content: center; }

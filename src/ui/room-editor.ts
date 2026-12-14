@@ -2,6 +2,7 @@ import { CUSTOM_WEATHER_SLOTS, roomFields, roomGroupLabels, roomGroups, weatherD
 import { weatherOptions } from '../domain/weather.ts';
 import { createSingleSelectionDialog } from './single-selection.ts';
 import type { SearchOption } from './option-search.ts';
+import { sliderControls } from './slider-controls.ts';
 
 export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>RoomState,changed:(group:RoomGroup,key:string)=>void,needsDrivingLineReview:()=>boolean=()=>false,needsPresetWeatherReview:()=>boolean=()=>false) {
   const updates:(()=>void)[]=[];
@@ -66,8 +67,9 @@ export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>Roo
         output.setAttribute('for',id); output.className='slider-value';
         const paint=()=>{output.value=formatRoomValue(field,values()[key]);input.setAttribute('aria-valuetext',output.value);};
         input.addEventListener('input',()=>{values()[key]=field.kind === 'range' ? input.valueAsNumber : field.values[input.valueAsNumber];paint();changed(group,key);});
-        card.append(output,input);
-        updates.push(()=>{input.value=String(field.kind === 'range' ? values()[key] : field.values.indexOf(Number(values()[key])));input.disabled=disabled();card.classList.toggle('inactive-setting',disabled());paint();});
+        const buttons=sliderControls(input,field.label);
+        card.append(output,buttons.element);
+        updates.push(()=>{input.value=String(field.kind === 'range' ? values()[key] : field.values.indexOf(Number(values()[key])));input.disabled=disabled();card.classList.toggle('inactive-setting',disabled());paint();buttons.sync();});
       }
       grid.append(card);
     }
