@@ -118,3 +118,53 @@ h3, .shuffle-heading { font-size: 1.4rem; font-weight: 600; margin: 0 0 1.2rem; 
 .track-selection-dialog[open] { display: flex; flex-direction: column; }
 .track-selection-dialog > * { flex-shrink: 0; }
 .track-selection-dialog .selection-list { flex: 0 1 auto; min-height: 0; }
+
+a { color: #dce977; }
+.page-back { padding-top: 1.5rem; }
+.page-back a, #all-manufacturers { display: inline-flex; align-items: center; min-height: 44px; }
+.home-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.home-choice { display: block; padding: 2rem; text-decoration: none; border: 1px solid #353b3d; border-radius: 8px; background: #171b1d; }
+.home-choice:hover, .manufacturer-card:hover { border-color: #dce977; background: #22292c; }
+.home-choice .eyebrow { display: block; margin-bottom: 1rem; }
+.home-choice h2 { color: #f4f5ef; }
+.home-choice h2 span { color: #dce977; }
+.home-choice p { color: #b6bdbb; margin-bottom: 0; }
+.car-search { max-width: 640px; }
+.car-search > label { font-size: 1.15rem; font-weight: 600; }
+.car-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+.manufacturer-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin-top: 1.25rem; }
+.manufacturer-card { display: flex; flex-direction: column; justify-content: center; min-height: 100px; padding: 1.25rem; text-decoration: none; border: 1px solid #353b3d; border-radius: 8px; background: #171b1d; font-size: 1.15rem; overflow-wrap: anywhere; }
+.car-table-wrap { margin-top: 1.25rem; border: 1px solid #353b3d; border-radius: 8px; overflow: hidden; }
+.car-table { width: 100%; border-collapse: collapse; font-size: .95rem; background: #171b1d; }
+.car-table th, .car-table td { text-align: left; padding: 1rem; border-bottom: 1px solid #353b3d; }
+.car-table thead th { color: #b6bdbb; font-size: .875rem; font-weight: 600; background: #22292c; }
+.car-table tbody th { width: 48%; font-weight: 500; }
+.car-table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.car-table tbody tr:last-child > * { border-bottom: 0; }
+.car-name-cell { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.car-name-cell > span { overflow-wrap: anywhere; }
+.copy-car-name { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; color: #c2c8c5; }
+.car-compact-list { display: none; }
+.catalog-note { color: #a6afab; font-size: .875rem; margin-top: 2rem; max-width: 52rem; }
+.empty-cars { margin-top: 1.5rem; color: #c2c8c5; }
+#car-copy-status:empty { display: none; }
+#car-copy-name { display: block; width: 100%; margin-top: .6rem; padding: .75rem; font: inherit; color: #dce977; background: #101213; border: 1px solid #647075; border-radius: 4px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 1024px) {
+  .car-table-wrap { display: none; }
+  .car-compact-list { display: grid; gap: .75rem; margin-top: 1.25rem; }
+  .car-compact-row { padding: 1rem; border: 1px solid #353b3d; border-radius: 8px; background: #171b1d; }
+  .car-expand { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex: 1; min-width: 0; padding: .5rem 0; border: 0; background: transparent; text-align: left; }
+  .car-expand > span:first-child { overflow-wrap: anywhere; }
+  .car-expand:hover:not(:disabled) { background: transparent; color: #dce977; }
+  .car-expand-indicator::before { content: '+'; }
+  .car-expand[aria-expanded="true"] .car-expand-indicator::before { content: '−'; }
+  .car-details { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin: 1rem 0 0; padding-top: 1rem; border-top: 1px solid #353b3d; }
+  .car-details dt { font-size: .875rem; }
+  .car-details dd { margin: .25rem 0 0; font-size: 1rem; letter-spacing: normal; }
+  .manufacturer-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .home-choices, .manufacturer-grid { grid-template-columns: minmax(0,1fr); }
+  .home-choice { padding: 1.5rem; }
+}

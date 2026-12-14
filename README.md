@@ -1,6 +1,16 @@
-# GT7 Shuffle Race Settings
+# GT7 Lobby Companion
 
-Static, text-only lobby settings companion. Built with TypeScript and Vite, without a UI framework or runtime service.
+Static, text-only lobby settings companion and car catalog. Built with TypeScript and Vite, without a UI framework or runtime service.
+
+## Pages and car catalog
+
+Home (`index.html`) links to Shuffle Race Settings (`settings.html`) and Car List (`cars.html`). Both pages have a top-left Back to Home link. The Vite build emits three real HTML entry points, so they work on static hosts and project subdirectories without routing rewrites. Deploy the complete `dist/` directory. Existing links to Home/index.html with a `#settings` anchor or `#settings=...` snapshot redirect to settings.html with the fragment preserved; newly copied links target settings.html. The settings snapshot format remains version 6.
+
+Car List starts with 78 manufacturers and their car counts. Selecting one opens its cars; All manufacturers returns to the manufacturer list. Manufacturer selection uses a query parameter so direct links, reload, and browser Back/Forward work. Name search is case and accent insensitive: it searches the entire catalog from the manufacturer view and only the current manufacturer's cars after selecting one. An empty result has an explicit message. Search text and expanded rows are temporary page state.
+
+The local catalog includes all 587 cars from the saved 14 December 2026 official website snapshot, reduced to text fields without imagery or descriptions. Desktop shows Car name, PP, Year, Drivetrain, Aspiration, and Group. At widths up to 1024px, rows show names and copy buttons; opening one reveals the details and closes the previously opened row. Expand controls support keyboard activation and expose expanded state. Copy buttons copy the full car name, report success, and offer a selectable name when clipboard access is unavailable.
+
+PP retains two decimal places from the website snapshot. Year derives only from an explicit apostrophe year suffix in the car name; values through '26 are 2000–2026, later suffixes are 1927–1999, matching this frozen catalog (including the 1929 Barker Tourer). Cars without that suffix display --; years are not inferred from model numbers. Gr.N and Gr.X display --, and active groups use labels such as Gr. 3. Source values remain in the local catalog. No server or live catalog request is required. See `../documents/07-home-and-car-list.md` for scope and verification.
 
 ## Development
 

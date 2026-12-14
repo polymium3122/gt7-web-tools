@@ -23,6 +23,7 @@ function options(items: readonly { id: string; label: string }[], selected: stri
 app.innerHTML = `
   <header class="masthead"><span class="wordmark">GT7 <span>/</span> LOBBY COMPANION</span><span class="edition">SHUFFLE RACE</span></header>
   <main>
+    <nav class="page-back" aria-label="Page navigation"><a href="./">← Back to Home</a></nav>
     <div class="intro">
       <p class="eyebrow">YOUR NEXT GRID STARTS HERE</p>
       <h1>Leave the car to chance.<br><span>Set the rest.</span></h1>

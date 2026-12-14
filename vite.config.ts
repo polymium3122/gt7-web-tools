@@ -1,4 +1,7 @@
 import { defineConfig } from 'vite';
 
-// Relative assets let the static build live at a root or project subdirectory.
-export default defineConfig({ base: './' });
+// Real HTML entry points work on static hosts without routing rewrites.
+export default defineConfig({
+  base: './',
+  build: { rollupOptions: { input: { home: 'index.html', settings: 'settings.html', cars: 'cars.html' } } },
+});
