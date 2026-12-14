@@ -1,4 +1,4 @@
-import { roomFields, roomGroupLabels, roomGroups, weatherDisabled, formatRoomValue, type RoomField, type RoomState, type RoomGroup } from '../domain/room.ts';
+import { CUSTOM_WEATHER_SLOTS, roomFields, roomGroupLabels, roomGroups, weatherDisabled, formatRoomValue, type RoomField, type RoomState, type RoomGroup } from '../domain/room.ts';
 import { weatherOptions } from '../domain/weather.ts';
 
 export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>RoomState,changed:(group:RoomGroup,key:string)=>void,needsDrivingLineReview:()=>boolean=()=>false) {
@@ -43,11 +43,11 @@ export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>Roo
     if(group === 'weather') {
       const custom=document.createElement('fieldset'); custom.className='custom-weather';
       const legend=document.createElement('legend'); legend.textContent='Custom Weather'; custom.append(legend);
-      const hint=document.createElement('p'); hint.className='field-hint'; hint.textContent='Six weather slots, from start to finish.'; custom.append(hint);
+      const hint=document.createElement('p'); hint.className='field-hint'; hint.textContent=`${CUSTOM_WEATHER_SLOTS} weather slots, from start to finish.`; custom.append(hint);
       const slots=document.createElement('div'); slots.className='weather-slots';custom.append(slots);grid.append(custom);
-      for(let i=0;i<6;i++) {
+      for(let i=0;i<CUSTOM_WEATHER_SLOTS;i++) {
         const box=document.createElement('div'),label=document.createElement('label'),select=document.createElement('select');
-        select.id=`weather-slot-${i+1}`;label.htmlFor=select.id;label.textContent=`Slot ${i+1}${i === 0 ? ' — Weather at Start' : i === 5 ? ' — Weather at Finish' : ''}`;
+        select.id=`weather-slot-${i+1}`;label.htmlFor=select.id;label.textContent=`Slot ${i+1}${i === 0 ? ' — Weather at Start' : i === CUSTOM_WEATHER_SLOTS-1 ? ' — Weather at Finish' : ''}`;
         for(const option of weatherOptions) select.add(new Option(option.label,option.id));
         select.addEventListener('change',()=>{read().customWeather[i]=select.value;changed('weather','customWeather');});box.append(label,select);slots.append(box);
         updates.push(()=>{select.value=read().customWeather[i];});

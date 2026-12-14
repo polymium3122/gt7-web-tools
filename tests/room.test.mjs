@@ -9,7 +9,7 @@ test('room defaults follow supplied lobby values and screenshot time defaults', 
   assert.deepEqual(room.general,{raceType:'fun',participants:16,autoStart:0});
   assert.deepEqual(room.track,{trackId:'6e659a',laps:3});
   assert.deepEqual(room.weather,{method:'preset',preset:'s01',equalConditions:'off',timeOfDay:'afternoon',timeSpeed:1});
-  assert.deepEqual(room.customWeather,Array(6).fill('s01'));
+  assert.deepEqual(room.customWeather,Array(10).fill('s01'));
   assert.equal(room.race.visibleDamage,'off'); assert.equal(room.race.finishDelay,30);
   assert.equal(room.penalty.correctCourse,'off'); assert.equal(room.penalty.wrongWay,'on'); assert.equal(room.penalty.flags,'on');
   assert.equal(room.driving.drivingLine,'no-limit');
@@ -47,7 +47,7 @@ test('reference catalogs preserve track identities and the existing weather meta
   assert.equal(tracks.find(t=>t.id==='6e659a').label,'Northern Isle Speedway');
   assert.equal(weatherOptions.length,32); assert.equal(new Set(weatherOptions.map(o=>o.id)).size,32);
   assert.equal(timesOfDay.length,11);
-  for (const customWeather of [[],Array(5).fill('s01'),Array(7).fill('s01'),['random',...Array(5).fill('s01')]]) {
+  for (const customWeather of [[],Array(9).fill('s01'),Array(11).fill('s01'),['random',...Array(9).fill('s01')]]) {
     assert.ok(validateRoom({...createRoomDefaults(),customWeather}).length);
   }
 });

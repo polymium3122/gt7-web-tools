@@ -91,8 +91,8 @@ h3, .shuffle-heading { font-size: 1.4rem; font-weight: 600; margin: 0 0 1.2rem; 
 .inactive-setting { opacity: .5; }
 .custom-weather { grid-column: 1 / -1; padding: 1.5rem 1.7rem; border: 1px solid #353b3d; border-radius: 8px; background: #171b1d; }
 .custom-weather legend { padding-inline: .4rem; color: #c2c8c5; }
-.weather-slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem; margin-top: 1rem; }
-@media (max-width: 600px) { .weather-slots { grid-template-columns: 1fr; } .custom-weather { padding: 1.3rem; } }
+.weather-slots { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.5rem; margin-top: 1rem; }
+@media (max-width: 600px) { .custom-weather { padding: 1.3rem; } }
 
 .setting-card > label, .setting-card > .setting-label,
 .custom-weather legend, .weather-slots label {

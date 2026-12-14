@@ -1,10 +1,10 @@
 import { createDefaultState } from '../domain/defaults.ts';
 import type { EditorState } from '../domain/types.ts';
-import { createRoomDefaults, validateRoom, roomFields, roomGroups, weatherDisabled, type RoomState } from '../domain/room.ts';
+import { createRoomDefaults, validateRoom, roomFields, roomGroups, weatherDisabled, CUSTOM_WEATHER_SLOTS, type RoomState } from '../domain/room.ts';
 import { CATALOG, decodeSnapshot, encodeActiveSnapshot, type Snapshot } from './codec.ts';
 
 export type RoomEditorState = EditorState & {room:RoomState};
-export type LoadedRoom = {shuffle:Snapshot; room:RoomState; scope:'room'|'shuffle'; needsDrivingLineReview:boolean};
+export type LoadedRoom = {shuffle:Snapshot; room:RoomState; scope:'room'|'shuffle'; needsDrivingLineReview:boolean; expandedCustomWeather:boolean};
 export function createRoomEditorState(): RoomEditorState { return {...createDefaultState(),room:createRoomDefaults()}; }
 const prefix = '#settings=';
 function record(value: unknown): value is Record<string,unknown> {return typeof value === 'object' && value !== null && !Array.isArray(value);}
@@ -21,7 +21,7 @@ function packRoom(room:RoomState):Record<string,unknown> {
   return result;
 }
 
-function unpackRoom(raw:unknown, legacyDrivingLine:boolean):RoomState {
+function unpackRoom(raw:unknown, legacyDrivingLine:boolean, legacyWeatherSlots:boolean):RoomState {
   if(!record(raw) || !record(raw.weather)) throw new Error('Invalid room settings format.');
   const result=createRoomDefaults();
   // Determine the effective schema from the controlling fields, then validate
@@ -36,7 +36,12 @@ function unpackRoom(raw:unknown, legacyDrivingLine:boolean):RoomState {
     if(!record(fields) || !keys(fields,expected)) throw new Error(`Invalid ${group} settings fields.`);
     Object.assign(result[group],fields);
   }
-  if(!disabled.customWeather) result.customWeather=structuredClone(raw.customWeather) as string[];
+  if(!disabled.customWeather) {
+    if(!Array.isArray(raw.customWeather) || raw.customWeather.length !== (legacyWeatherSlots ? 6 : CUSTOM_WEATHER_SLOTS)) throw new Error('Invalid Custom Weather slot count.');
+    result.customWeather=structuredClone(raw.customWeather) as string[];
+    // Retain the old sequence and finish condition when extending six slots.
+    if(legacyWeatherSlots) result.customWeather.push(...Array<string>(CUSTOM_WEATHER_SLOTS-6).fill(result.customWeather[5]));
+  }
   if(legacyDrivingLine) {
     const driving=raw.driving;
     if(!record(driving) || (driving.drivingLine !== 'off' && driving.drivingLine !== 'on')) throw new Error('Invalid legacy Driving Line Assistance.');
@@ -50,7 +55,7 @@ function unpackRoom(raw:unknown, legacyDrivingLine:boolean):RoomState {
 
 export function encodeRoomSnapshot(state:RoomEditorState):string {
   const shuffle=JSON.parse(decodeURIComponent(encodeActiveSnapshot(state).slice(prefix.length)));
-  return prefix+encodeURIComponent(JSON.stringify({v:4,catalog:CATALOG,section:'shuffle-race-room',shuffle,room:packRoom(state.room)}));
+  return prefix+encodeURIComponent(JSON.stringify({v:5,catalog:CATALOG,section:'shuffle-race-room',shuffle,room:packRoom(state.room)}));
 }
 
 export function decodeRoomSnapshot(fragment:string):LoadedRoom|null {
@@ -59,15 +64,17 @@ export function decodeRoomSnapshot(fragment:string):LoadedRoom|null {
   let value:unknown;
   try {value=JSON.parse(decodeURIComponent(fragment.slice(prefix.length)));}
   catch {throw new Error('This settings link is incomplete or malformed.');}
-  if(!record(value) || (value.v !== 3 && value.v !== 4)) {
+  if(!record(value) || (value.v !== 3 && value.v !== 4 && value.v !== 5)) {
     const shuffle=decodeSnapshot(fragment);
-    return shuffle ? {shuffle,room:createRoomDefaults(),scope:'shuffle',needsDrivingLineReview:false} : null;
+    return shuffle ? {shuffle,room:createRoomDefaults(),scope:'shuffle',needsDrivingLineReview:false,expandedCustomWeather:false} : null;
   }
   if(!keys(value,['v','catalog','section','shuffle','room']) || value.catalog !== CATALOG || value.section !== 'shuffle-race-room') throw new Error('Unsupported or invalid room settings format.');
   if(!record(value.shuffle) || value.shuffle.v !== 2) throw new Error('Invalid Shuffle Race Settings format inside room link.');
   const shuffle=decodeSnapshot(prefix+encodeURIComponent(JSON.stringify(value.shuffle)));
   if(!shuffle) throw new Error('Shuffle Race Settings are missing.');
-  return {shuffle,room:unpackRoom(value.room,value.v === 3),scope:'room',needsDrivingLineReview:value.v === 3};
+  const room=unpackRoom(value.room,value.v === 3,value.v !== 5);
+  return {shuffle,room,scope:'room',needsDrivingLineReview:value.v === 3,
+    expandedCustomWeather:value.v !== 5 && room.weather.method === 'custom'};
 }
 
 export function createRoomShareUrl(pageUrl:string,state:RoomEditorState):string {

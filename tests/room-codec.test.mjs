@@ -18,7 +18,7 @@ test('full room links round trip every Shuffle method with deterministic effecti
     state.room.race.mechanicalDamage='championship';state.room.race.slipstream='off';state.room.race.finishDelay=180;
     state.room.penalty.correctCourse='on';state.room.driving.abs='prohibited';
     state.room.weather.method='custom';state.room.weather.equalConditions='on';state.room.weather.timeSpeed=30;
-    state.room.customWeather=['r08','r03','s01','s15','c01','c06'];
+    state.room.customWeather=['r08','r03','s01','s15','c01','c06','s02','s03','s04','s05'];
     const url=new URL(createRoomShareUrl('https://example.github.io/gt7/?lang=en',state));
     assert.equal(url.pathname,'/gt7/');assert.equal(url.search,'?lang=en');
     const loaded=decodeRoomSnapshot(url.hash);assert.equal(loaded.scope,'room');
@@ -36,7 +36,7 @@ test('weather branches omit disabled drafts, preserve active speed, and restore 
   assert.ok(!roomSettingsText(state).includes('Variable Time Speed Rate:'));
   const before=encodeRoomSnapshot(state);state.room.customWeather[1]='r07';state.room.weather.timeSpeed=20;assert.equal(encodeRoomSnapshot(state),before);
   state.room.weather.method='custom';const custom=wire(state);assert.ok(!Object.hasOwn(custom.room.weather,'preset'));assert.ok(!Object.hasOwn(custom.room.weather,'equalConditions'));
-  assert.equal(custom.room.weather.timeSpeed,20);assert.equal(custom.room.customWeather.length,6);
+  assert.equal(custom.room.weather.timeSpeed,20);assert.equal(custom.room.customWeather.length,10);
   assert.ok(roomSettingsText(state).includes('R08: Thick Cloud with Torrential Rain'));
   assert.ok(!roomSettingsText(state).includes('Preset Weather:'));
 });
@@ -50,7 +50,7 @@ test('all supplied room choices and range boundaries survive the complete share 
       assert.deepEqual(decodeRoomSnapshot(encodeRoomSnapshot(state)).room,effectiveRoom(state.room));
     }
   }
-  for(let i=0;i<6;i++) for(const option of weatherOptions) {
+  for(let i=0;i<10;i++) for(const option of weatherOptions) {
     const state=createRoomEditorState();state.room.weather.method='custom';state.room.customWeather[i]=option.id;
     assert.equal(decodeRoomSnapshot(encodeRoomSnapshot(state)).room.customWeather[i],option.id);
   }
@@ -70,14 +70,14 @@ test('legacy version 1/2 links load Shuffle settings with new room defaults', ()
 
 test('invalid nested/room values reject the entire snapshot without partial restoration', () => {
   const original=wire(createRoomEditorState());
-  for(const patch of [{v:5},{catalog:'future'},{section:'other'},{extra:true},{shuffle:null},{room:null},{shuffle:{...original.shuffle,v:1}}]) {
+  for(const patch of [{v:6},{catalog:'future'},{section:'other'},{extra:true},{shuffle:null},{room:null},{shuffle:{...original.shuffle,v:1}}]) {
     assert.throws(()=>decodeRoomSnapshot(fragment({...original,...patch})));
   }
   const bad=[['general','participants',17],['general','autoStart',11],['track','trackId','unknown'],['track','laps',0],['race','finishDelay',35],['weather','method','unknown'],['weather','timeSpeed','1'],['penalty','wrongWay',true],['driving','drivingLine','off']];
   for(const [group,key,value] of bad) {
     const changed=structuredClone(original);changed.room[group][key]=value;assert.throws(()=>decodeRoomSnapshot(fragment(changed)));
   }
-  const extraInactive=structuredClone(original);extraInactive.room.customWeather=Array(6).fill('s01');assert.throws(()=>decodeRoomSnapshot(fragment(extraInactive)));
+  const extraInactive=structuredClone(original);extraInactive.room.customWeather=Array(10).fill('s01');assert.throws(()=>decodeRoomSnapshot(fragment(extraInactive)));
   const missing=structuredClone(original);delete missing.room.penalty.flags;assert.throws(()=>decodeRoomSnapshot(fragment(missing)));
   for(const f of ['#settings=', '#settings=%zz','#settings='+ 'a'.repeat(16384)]) assert.throws(()=>decodeRoomSnapshot(f));
   assert.equal(decodeRoomSnapshot('#settings'),null);
@@ -96,12 +96,12 @@ test('readable room export is complete, ordered, uses units, and is independent 
 });
 
 
-test('corrected Driving Line Assistance uses No Limit/Prohibited in version 4', () => {
+test('corrected Driving Line Assistance uses No Limit/Prohibited in version 5', () => {
   const state=createRoomEditorState();
   assert.equal(state.room.driving.drivingLine,'no-limit');
   for(const value of ['no-limit','prohibited']) {
     state.room.driving.drivingLine=value;
-    const saved=wire(state);assert.equal(saved.v,4);
+    const saved=wire(state);assert.equal(saved.v,5);
     const loaded=decodeRoomSnapshot(fragment(saved));
     assert.equal(loaded.room.driving.drivingLine,value);assert.equal(loaded.needsDrivingLineReview,false);
     assert.ok(roomSettingsText(state).includes('Driving Line Assistance: '+(value === 'no-limit' ? 'No Limit' : 'Prohibited')));
@@ -120,4 +120,33 @@ test('version 3 preserves other settings and requires Driving Line review withou
   const invalid=wire(state);invalid.v=3;
   assert.throws(()=>decodeRoomSnapshot(fragment(invalid)));
   invalid.room.driving.drivingLine='unknown';assert.throws(()=>decodeRoomSnapshot(fragment(invalid)));
+});
+
+
+test('six-slot version 3/4 links keep choices and repeat the finish weather to reach ten', () => {
+  const state=createRoomEditorState();state.room.weather.method='custom';state.room.track.laps=42;
+  const sequence=['r08','s01','c01','r03','s15','s05'];
+  for(const v of [3,4]) {
+    const old=wire(state);old.v=v;old.room.customWeather=sequence;
+    if(v === 3) old.room.driving.drivingLine='off';
+    const loaded=decodeRoomSnapshot(fragment(old));
+    assert.equal(loaded.expandedCustomWeather,true);assert.equal(loaded.room.track.laps,42);
+    assert.deepEqual(loaded.room.customWeather,[...sequence,'s05','s05','s05','s05']);
+    assert.equal(loaded.needsDrivingLineReview,v === 3);
+    const restored=createRoomEditorState();restored.room=loaded.room;
+    const next=wire(restored);assert.equal(next.v,5);assert.equal(next.room.customWeather.length,10);
+  }
+});
+
+test('slot counts are strict per wire version and the tenth slot survives sharing and export', () => {
+  const state=createRoomEditorState();state.room.weather.method='custom';state.room.customWeather[9]='r08';
+  const current=wire(state);assert.equal(current.room.customWeather.length,10);
+  assert.equal(decodeRoomSnapshot(fragment(current)).room.customWeather[9],'r08');
+  assert.ok(roomSettingsText(state).includes('R08: Thick Cloud with Torrential Rain'));
+  for(const v of [3,4,5]) for(const count of [0,5,6,9,10,11]) {
+    const sample=structuredClone(current);sample.v=v;sample.room.customWeather=Array(count).fill('s01');
+    if(v === 3) sample.room.driving.drivingLine='off';
+    if(count === (v === 5 ? 10 : 6)) assert.ok(decodeRoomSnapshot(fragment(sample)));
+    else assert.throws(()=>decodeRoomSnapshot(fragment(sample)),`v${v} slots=${count}`);
+  }
 });

@@ -292,7 +292,7 @@ function loadFromLocation(): void {
       else state.advanced = snapshot.settings;
       state.allocation = snapshot.allocation;
       linkedSnapshot = needsDrivingLineReview ? null : encodeActiveSnapshot(state);
-      get('share-status').textContent = loaded.scope === 'room' ? 'Shared room settings loaded.' : 'Shared Shuffle Race Settings loaded. Other room settings use defaults.';
+      get('share-status').textContent = loaded.expandedCustomWeather ? 'Shared room settings loaded. Six weather slots were expanded to ten by repeating the final choice.' : loaded.scope === 'room' ? 'Shared room settings loaded.' : 'Shared Shuffle Race Settings loaded. Other room settings use defaults.';
     }
   } catch (error) {
     loadFailed = true;

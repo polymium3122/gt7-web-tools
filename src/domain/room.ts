@@ -60,12 +60,13 @@ export const roomFields = {
 export type RoomGroup = keyof typeof roomFields;
 type Values<T> = {-readonly [K in keyof T]: T[K] extends {kind:'select'; options:readonly Option[]} ? T[K]['options'][number]['id'] : number};
 export type RoomState = {[K in RoomGroup]: Values<typeof roomFields[K]>} & {customWeather: string[]};
+export const CUSTOM_WEATHER_SLOTS = 10;
 export const roomGroupLabels: Record<RoomGroup,string> = {general:'',track:'Track Settings',weather:'Time/Weather Settings',race:'Race Settings',penalty:'Penalty Settings',driving:'Driving Options Limitations'};
 export const roomGroups = Object.keys(roomFields) as RoomGroup[];
 
 export function createRoomDefaults(): RoomState {
   const state = Object.fromEntries(roomGroups.map(group => [group,Object.fromEntries(Object.entries(roomFields[group]).map(([key,field])=>[key,field.default]))]));
-  return {...state,customWeather:Array<string>(6).fill('s01')} as RoomState;
+  return {...state,customWeather:Array<string>(CUSTOM_WEATHER_SLOTS).fill('s01')} as RoomState;
 }
 
 export function weatherDisabled(room: RoomState): {preset:boolean;equalConditions:boolean;timeSpeed:boolean;customWeather:boolean} {
@@ -94,7 +95,7 @@ export function validateRoom(value: unknown): string[] {
       if (!Object.hasOwn(values,key) || !valid) errors.push(`Invalid ${field.label}.`);
     }
   }
-  if (!Array.isArray(value.customWeather) || value.customWeather.length !== 6 || value.customWeather.some(id=>!weatherOptions.some(option=>option.id===id))) errors.push('Custom Weather must contain six recognized weather choices.');
+  if (!Array.isArray(value.customWeather) || value.customWeather.length !== CUSTOM_WEATHER_SLOTS || value.customWeather.some(id=>!weatherOptions.some(option=>option.id===id))) errors.push(`Custom Weather must contain ${CUSTOM_WEATHER_SLOTS} recognized weather choices.`);
   return errors;
 }
 
