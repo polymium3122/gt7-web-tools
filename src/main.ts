@@ -2,14 +2,16 @@ import './styles.css';
 import { createDefaultState } from './domain/defaults.ts';
 import { allocations, basicCarTypes, basePp, ppRanges, themes } from './domain/catalogs.ts';
 import { validateBasePp } from './domain/validation.ts';
-import { createActiveShareUrl, decodeSnapshot, encodeActiveSnapshot } from './sharing/codec.ts';
+import { createRoomShareUrl as createActiveShareUrl, decodeRoomSnapshot as decodeSnapshot, encodeRoomSnapshot as encodeActiveSnapshot, createRoomEditorState } from './sharing/room-codec.ts';
+import { createRoomDefaults, validateRoom } from './domain/room.ts';
+import { mountRoom } from './ui/room-editor.ts';
 import { mountAdvanced } from './ui/advanced-editor.ts';
 import { validateAdvanced } from './domain/advanced.ts';
 import { yearUpperLimits } from './domain/catalogs.ts';
-import { settingsText } from './sharing/text.ts';
+import { roomSettingsText as settingsText } from './sharing/room-text.ts';
 import { copyText } from './sharing/clipboard.ts';
 
-const state = createDefaultState();
+const state = createRoomEditorState();
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('Application root is missing');
 
@@ -27,11 +29,13 @@ app.innerHTML = `
       <p class="lede">Prepare your Gran Turismo 7 Shuffle Race settings in one place.</p>
     </div>
     <section id="settings" aria-labelledby="settings-title" tabindex="-1">
-      <div class="section-heading"><h2 id="settings-title">Shuffle Race Settings</h2><span id="configuration-status" class="section-note" role="status">Default configuration</span></div>
+      <div class="section-heading"><h2 id="settings-title">Room Settings</h2><span id="configuration-status" class="section-note" role="status">Default configuration</span></div>
       <div id="load-error" class="load-error" hidden><p id="load-error-message" role="alert"></p><button id="open-defaults" type="button">Open Defaults</button></div>
       <p id="link-state" class="link-state" role="status"></p>
       <form id="basic-form" novalidate>
         <fieldset id="editor-fields">
+        <div id="general-fields"></div>
+        <h3 class="shuffle-heading">Shuffle Race Settings</h3>
         <div class="settings-grid">
           <div class="setting-card method-card"><label for="creation-method">Car List Creation Method</label><select id="creation-method"><option value="basic">Basic Settings</option><option value="advanced">Advanced Settings</option><option value="theme">Select from Theme</option></select></div>
           <div class="setting-card" data-basic><label for="car-types">Car Types</label><select id="car-types">${options(basicCarTypes, state.basic.carTypes)}</select></div>
@@ -51,10 +55,12 @@ app.innerHTML = `
           <div id="advanced-fields" class="advanced-fields" hidden></div>
           <div class="setting-card"><label for="allocation">Car Allocation Method</label><select id="allocation">${options(allocations, state.allocation)}</select></div>
         </div>
-        <div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="copy-settings" type="button" class="secondary-button">Copy Settings</button><button id="reset-basic" type="button" class="secondary-button">Reset Basic Settings</button><p id="reset-status" class="field-hint" role="status"></p></div>
+        <p id="advanced-error" class="field-error" role="alert"></p>
+        <div class="form-actions"><button id="reset-basic" type="button" class="secondary-button">Reset Basic Settings</button><p id="reset-status" class="field-hint" role="status"></p></div>
+        <div id="room-following"></div>
+        <div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="copy-settings" type="button" class="secondary-button">Copy Settings</button><button id="reset-room" type="button" class="secondary-button">Reset Room Settings</button><p id="room-reset-status" class="field-hint" role="status"></p></div>
         </fieldset>
       </form>
-      <p id="advanced-error" class="field-error" role="alert"></p>
       <p id="share-status" class="field-hint" role="status"></p>
       <div id="share-output" class="share-output" hidden><label for="share-url">Share link</label><textarea id="share-url" readonly rows="4" spellcheck="false"></textarea><p class="field-hint">This link is a snapshot. Later edits won’t change what it opens.</p></div>
       <p id="text-status" class="field-hint" role="status"></p>
@@ -65,6 +71,10 @@ app.innerHTML = `
       <h2 id="reset-title">Reset Basic Settings?</h2>
       <p id="reset-description">Restore the default car types, Base PP, PP range, and car allocation method.</p>
       <form method="dialog" class="dialog-actions"><button value="cancel" autofocus>Keep changes</button><button value="reset" class="primary-button">Reset settings</button></form>
+    </dialog>
+    <dialog id="room-reset-dialog" aria-labelledby="room-reset-title" aria-describedby="room-reset-description">
+      <h2 id="room-reset-title">Reset Room Settings?</h2><p id="room-reset-description">Restore every room section and all Shuffle Race method drafts to defaults.</p>
+      <form method="dialog" class="dialog-actions"><button value="cancel" autofocus>Keep changes</button><button value="reset" class="primary-button">Reset room</button></form>
     </dialog>
   </main>
   <footer><span>An unofficial community tool for Gran Turismo 7.</span><span>Shuffle Race Settings</span></footer>
@@ -86,6 +96,7 @@ const allocation = get<HTMLSelectElement>('allocation');
 const method = get<HTMLSelectElement>('creation-method');
 const theme = get<HTMLSelectElement>('theme');
 const dialog = get<HTMLDialogElement>('reset-dialog');
+const roomDialog = get<HTMLDialogElement>('room-reset-dialog');
 let linkedSnapshot: string | null = null;
 let loadFailed = false;
 let copying = false;
@@ -95,13 +106,19 @@ const advancedEditor = mountAdvanced(get('advanced-fields'), () => state.advance
   updateStatus();
 });
 
+const roomEditor = mountRoom(get('general-fields'), get('room-following'), () => state.room, () => {
+  get('room-reset-status').textContent = '';
+  updateStatus();
+});
+
 function modeLabel(): string {
   return state.method === 'advanced' ? 'Advanced' : state.method === 'theme' ? 'Theme' : 'Basic';
 }
 
 function activeError(): string | null {
-  return state.method === 'advanced' ? validateAdvanced(state.advanced, yearUpperLimits).join(' ') || null
+  const shuffleError = state.method === 'advanced' ? validateAdvanced(state.advanced, yearUpperLimits).join(' ') || null
     : state.method === 'basic' ? validateBasePp(ppInput.valueAsNumber) : null;
+  return shuffleError ?? (validateRoom(state.room).join(' ') || null);
 }
 
 function syncMethod(): void {
@@ -136,7 +153,7 @@ theme.addEventListener('change', () => {
 function updateStatus(): void {
   const error = activeError();
   const defaults = createDefaultState();
-  const modified = state.method !== defaults.method || JSON.stringify(state.basic) !== JSON.stringify(defaults.basic) || state.allocation !== defaults.allocation;
+  const modified = state.method !== defaults.method || JSON.stringify(state.basic) !== JSON.stringify(defaults.basic) || state.allocation !== defaults.allocation || JSON.stringify(state.room) !== JSON.stringify(createRoomDefaults());
   get('advanced-error').textContent = state.method === 'advanced' ? error ?? '' : '';
   get('configuration-status').textContent = error ? state.method === 'advanced' ? 'Check Advanced Settings' : 'Check Base PP' : modified ? 'Modified configuration' : 'Default configuration';
   decrease.disabled = state.method !== 'basic' || error !== null || state.basic.basePp <= basePp.min;
@@ -242,12 +259,14 @@ function clearLink(): void {
 
 function loadFromLocation(): void {
   if (dialog.open) dialog.close('cancel');
+  if (roomDialog.open) roomDialog.close('cancel');
   advancedEditor.close();
   clearTextOutput();
   get('load-error').hidden = true;
   get('share-output').hidden = true;
   get('share-status').textContent = '';
   get('reset-status').textContent = '';
+  get('room-reset-status').textContent = '';
   loadFailed = false;
   linkedSnapshot = null;
   const defaults = createDefaultState();
@@ -255,17 +274,20 @@ function loadFromLocation(): void {
   state.basic = defaults.basic;
   state.theme = defaults.theme;
   state.advanced = defaults.advanced;
+  state.room = createRoomDefaults();
   state.allocation = defaults.allocation;
   try {
-    const snapshot = decodeSnapshot(location.hash);
-    if (snapshot) {
+    const loaded = decodeSnapshot(location.hash);
+    if (loaded) {
+      const snapshot = loaded.shuffle;
+      state.room = loaded.room;
       state.method = snapshot.method;
       if (snapshot.method === 'basic') state.basic = snapshot.settings;
       else if (snapshot.method === 'theme') state.theme = snapshot.settings;
       else state.advanced = snapshot.settings;
       state.allocation = snapshot.allocation;
       linkedSnapshot = encodeActiveSnapshot(state);
-      get('share-status').textContent = `Shared ${modeLabel()} Settings loaded.`;
+      get('share-status').textContent = loaded.scope === 'room' ? 'Shared room settings loaded.' : 'Shared Shuffle Race Settings loaded. Other room settings use defaults.';
     }
   } catch (error) {
     loadFailed = true;
@@ -278,10 +300,19 @@ function loadFromLocation(): void {
   allocation.value = state.allocation;
   theme.value = state.theme.theme;
   advancedEditor.sync();
+  roomEditor.sync();
   setPp(state.basic.basePp);
   syncMethod();
   if (loadFailed) get('configuration-status').textContent = 'Settings link could not be loaded';
 }
+
+get('reset-room').addEventListener('click', () => { roomDialog.returnValue = ''; roomDialog.showModal(); });
+roomDialog.addEventListener('close', () => {
+  if (roomDialog.returnValue !== 'reset') return;
+  clearLink();
+  loadFromLocation();
+  get('room-reset-status').textContent = 'All room settings restored to defaults.';
+});
 
 get('open-defaults').addEventListener('click', () => {
   clearLink();

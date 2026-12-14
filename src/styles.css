@@ -82,3 +82,14 @@ footer { display: flex; justify-content: space-between; gap: 1rem; border-top: 1
 .selection-list input { width: 20px; height: 20px; accent-color: #dce977; flex-shrink: 0; }
 .selection-list hr { border: 0; border-top: 1px solid #535d60; }
 input[type="search"] { width: 100%; min-height: 44px; margin-top: .5rem; padding: .65rem; background: #101213; color: #f4f5ef; border: 1px solid #647075; border-radius: 4px; }
+
+.room-section { margin-top: 2.5rem; }
+#general-fields .room-section { margin-top: 0; }
+h3, .shuffle-heading { font-size: 1.15rem; font-weight: 600; margin: 0 0 1.2rem; }
+.shuffle-heading { margin-top: 2.5rem; }
+.room-section input[type="range"] { width: 100%; display: block; }
+.inactive-setting { opacity: .5; }
+.custom-weather { grid-column: 1 / -1; padding: 1.5rem 1.7rem; border: 1px solid #353b3d; border-radius: 8px; background: #171b1d; }
+.custom-weather legend { padding-inline: .4rem; color: #c2c8c5; }
+.weather-slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem; margin-top: 1rem; }
+@media (max-width: 600px) { .weather-slots { grid-template-columns: 1fr; } .custom-weather { padding: 1.3rem; } }
