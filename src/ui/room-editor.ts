@@ -3,15 +3,21 @@ import { weatherOptions } from '../domain/weather.ts';
 import { createSingleSelectionDialog } from './single-selection.ts';
 import type { SearchOption } from './option-search.ts';
 import { sliderControls } from './slider-controls.ts';
+import { createTrackSelectionDialog } from './track-selection.ts';
 
 export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>RoomState,changed:(group:RoomGroup,key:string)=>void,needsDrivingLineReview:()=>boolean=()=>false,needsPresetWeatherReview:()=>boolean=()=>false) {
   const updates:(()=>void)[]=[];
   const picker=createSingleSelectionDialog();
+  const trackPicker=createTrackSelectionDialog();
   function choiceButton(id:string,title:string,options:readonly SearchOption[],selected:()=>string,commit:(id:string)=>void,disabled:()=>boolean,needsChoice:()=>boolean=()=>false):HTMLButtonElement {
     const button=document.createElement('button');button.id=id;button.type='button';button.className='multi-trigger single-choice-trigger';
     button.setAttribute('aria-haspopup','dialog');
     button.addEventListener('click',()=>{
       if(button.matches(':disabled')) return;
+      if(id === 'room-track-trackId') {
+        trackPicker.open({selected:selected(),commit:value=>{commit(value);sync();}});
+        return;
+      }
       picker.open({title,searchLabel:title === 'Track' ? 'Search tracks' : 'Search weather',options,
         selected:needsChoice() ? null : selected(),commit:value=>{commit(value);sync();}});
     });
@@ -88,5 +94,5 @@ export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>Roo
     }
   }
   function sync() {updates.forEach(update=>update());}
-  sync(); return {sync,close:()=>picker.close()};
+  sync(); return {sync,close:()=>{picker.close();trackPicker.close();}};
 }

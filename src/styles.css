@@ -110,3 +110,11 @@ h3, .shuffle-heading { font-size: 1.4rem; font-weight: 600; margin: 0 0 1.2rem; 
 .single-selection-dialog > label { margin-top: 1rem; }
 .single-selection-dialog .selection-list label { border-radius: 4px; overflow-wrap: anywhere; }
 .single-selection-dialog .selection-list label:has(input:checked) { background: #303828; color: #ecf6a4; }
+.track-navigation { margin-top: 1rem; }
+.track-navigation h3 { margin: .75rem 0 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.track-circuit { display: flex; flex-direction: column; width: 100%; text-align: left; margin-bottom: .5rem; overflow-wrap: anywhere; }
+.track-circuit .field-hint { margin-top: .2rem; }
+.track-circuit.selected-circuit { border-color: #dce977; background: #303828; }
+.track-selection-dialog[open] { display: flex; flex-direction: column; }
+.track-selection-dialog > * { flex-shrink: 0; }
+.track-selection-dialog .selection-list { flex: 0 1 auto; min-height: 0; }
