@@ -1,5 +1,5 @@
 import { tracks } from './tracks.ts';
-import { weatherOptions, timesOfDay } from './weather.ts';
+import { weatherOptions, presetWeatherOptions, timesOfDay } from './weather.ts';
 
 type Option = { readonly id: string; readonly label: string };
 type SelectField = { kind: 'select'; label: string; options: readonly Option[]; default: string };
@@ -22,7 +22,7 @@ export const roomFields = {
   },
   weather: {
     method: {kind:'select',label:'Weather Selection Method',options:[{id:'preset',label:'Preset Weather'},{id:'custom',label:'Custom Weather'}],default:'preset'},
-    preset: {kind:'select',label:'Preset Weather',options:weatherOptions,default:'s01'},
+    preset: {kind:'select',label:'Preset Weather',options:presetWeatherOptions,default:'s01'},
     equalConditions: {kind:'select',label:'Equal Condition Mode',options:offOn,default:'off'},
     timeOfDay: {kind:'select',label:'Time of the Day',options:timesOfDay,default:'afternoon'},
     timeSpeed: {kind:'range',label:'Variable Time Speed Rate',min:0,max:30,step:1,default:1,unit:'x'},
@@ -66,7 +66,7 @@ export const roomGroups = Object.keys(roomFields) as RoomGroup[];
 
 export function createRoomDefaults(): RoomState {
   const state = Object.fromEntries(roomGroups.map(group => [group,Object.fromEntries(Object.entries(roomFields[group]).map(([key,field])=>[key,field.default]))]));
-  return {...state,customWeather:Array<string>(CUSTOM_WEATHER_SLOTS).fill('s01')} as RoomState;
+  return {...state,customWeather:Array<string>(CUSTOM_WEATHER_SLOTS).fill('random')} as RoomState;
 }
 
 export function weatherDisabled(room: RoomState): {preset:boolean;equalConditions:boolean;timeSpeed:boolean;customWeather:boolean} {

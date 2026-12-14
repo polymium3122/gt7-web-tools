@@ -132,6 +132,9 @@ export const weatherOptions = [
     "label": "R08: Thick Cloud with Torrential Rain"
   }
 ] as const;
+// Random is available only in Custom Weather. Preset choices retain source IDs.
+export const presetWeatherOptions = weatherOptions.filter(option => option.id !== 'random');
+
 export const timesOfDay = [
   {
     "id": "earlyDawn",

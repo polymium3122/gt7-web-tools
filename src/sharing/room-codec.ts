@@ -4,7 +4,7 @@ import { createRoomDefaults, validateRoom, roomFields, roomGroups, weatherDisabl
 import { CATALOG, decodeSnapshot, encodeActiveSnapshot, type Snapshot } from './codec.ts';
 
 export type RoomEditorState = EditorState & {room:RoomState};
-export type LoadedRoom = {shuffle:Snapshot; room:RoomState; scope:'room'|'shuffle'; needsDrivingLineReview:boolean; expandedCustomWeather:boolean};
+export type LoadedRoom = {shuffle:Snapshot; room:RoomState; scope:'room'|'shuffle'; needsDrivingLineReview:boolean; needsPresetWeatherReview:boolean; expandedCustomWeather:boolean};
 export function createRoomEditorState(): RoomEditorState { return {...createDefaultState(),room:createRoomDefaults()}; }
 const prefix = '#settings=';
 function record(value: unknown): value is Record<string,unknown> {return typeof value === 'object' && value !== null && !Array.isArray(value);}
@@ -21,7 +21,7 @@ function packRoom(room:RoomState):Record<string,unknown> {
   return result;
 }
 
-function unpackRoom(raw:unknown, legacyDrivingLine:boolean, legacyWeatherSlots:boolean):RoomState {
+function unpackRoom(raw:unknown, legacyDrivingLine:boolean, legacyWeatherSlots:boolean,legacyRandomPreset:boolean):RoomState {
   if(!record(raw) || !record(raw.weather)) throw new Error('Invalid room settings format.');
   const result=createRoomDefaults();
   // Determine the effective schema from the controlling fields, then validate
@@ -49,13 +49,14 @@ function unpackRoom(raw:unknown, legacyDrivingLine:boolean, legacyWeatherSlots:b
     // other values, and require an explicit UI choice before sharing again.
     result.driving.drivingLine=createRoomDefaults().driving.drivingLine;
   }
+  if(legacyRandomPreset && result.weather.method === 'preset' && raw.weather.preset === 'random') result.weather.preset=createRoomDefaults().weather.preset;
   const errors=validateRoom(result); if(errors.length) throw new Error(errors.join(' '));
   return result;
 }
 
 export function encodeRoomSnapshot(state:RoomEditorState):string {
   const shuffle=JSON.parse(decodeURIComponent(encodeActiveSnapshot(state).slice(prefix.length)));
-  return prefix+encodeURIComponent(JSON.stringify({v:5,catalog:CATALOG,section:'shuffle-race-room',shuffle,room:packRoom(state.room)}));
+  return prefix+encodeURIComponent(JSON.stringify({v:6,catalog:CATALOG,section:'shuffle-race-room',shuffle,room:packRoom(state.room)}));
 }
 
 export function decodeRoomSnapshot(fragment:string):LoadedRoom|null {
@@ -64,17 +65,18 @@ export function decodeRoomSnapshot(fragment:string):LoadedRoom|null {
   let value:unknown;
   try {value=JSON.parse(decodeURIComponent(fragment.slice(prefix.length)));}
   catch {throw new Error('This settings link is incomplete or malformed.');}
-  if(!record(value) || (value.v !== 3 && value.v !== 4 && value.v !== 5)) {
+  if(!record(value) || (value.v !== 3 && value.v !== 4 && value.v !== 5 && value.v !== 6)) {
     const shuffle=decodeSnapshot(fragment);
-    return shuffle ? {shuffle,room:createRoomDefaults(),scope:'shuffle',needsDrivingLineReview:false,expandedCustomWeather:false} : null;
+    return shuffle ? {shuffle,room:createRoomDefaults(),scope:'shuffle',needsDrivingLineReview:false,needsPresetWeatherReview:false,expandedCustomWeather:false} : null;
   }
   if(!keys(value,['v','catalog','section','shuffle','room']) || value.catalog !== CATALOG || value.section !== 'shuffle-race-room') throw new Error('Unsupported or invalid room settings format.');
   if(!record(value.shuffle) || value.shuffle.v !== 2) throw new Error('Invalid Shuffle Race Settings format inside room link.');
   const shuffle=decodeSnapshot(prefix+encodeURIComponent(JSON.stringify(value.shuffle)));
   if(!shuffle) throw new Error('Shuffle Race Settings are missing.');
-  const room=unpackRoom(value.room,value.v === 3,value.v !== 5);
+  const room=unpackRoom(value.room,value.v === 3,value.v === 3 || value.v === 4,value.v !== 6);
   return {shuffle,room,scope:'room',needsDrivingLineReview:value.v === 3,
-    expandedCustomWeather:value.v !== 5 && room.weather.method === 'custom'};
+    needsPresetWeatherReview:value.v !== 6 && record(value.room) && record(value.room.weather) && value.room.weather.method === 'preset' && value.room.weather.preset === 'random',
+    expandedCustomWeather:(value.v === 3 || value.v === 4) && room.weather.method === 'custom'};
 }
 
 export function createRoomShareUrl(pageUrl:string,state:RoomEditorState):string {

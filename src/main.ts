@@ -100,6 +100,7 @@ const roomDialog = get<HTMLDialogElement>('room-reset-dialog');
 let linkedSnapshot: string | null = null;
 let loadFailed = false;
 let needsDrivingLineReview = false;
+let needsPresetWeatherReview = false;
 let copying = false;
 let exportedText: string | null = null;
 const advancedEditor = mountAdvanced(get('advanced-fields'), () => state.advanced, () => {
@@ -109,9 +110,10 @@ const advancedEditor = mountAdvanced(get('advanced-fields'), () => state.advance
 
 const roomEditor = mountRoom(get('general-fields'), get('room-following'), () => state.room, (group, key) => {
   if (group === 'driving' && key === 'drivingLine') needsDrivingLineReview = false;
+  if (group === 'weather' && key === 'preset') needsPresetWeatherReview = false;
   get('room-reset-status').textContent = '';
   updateStatus();
-}, () => needsDrivingLineReview);
+}, () => needsDrivingLineReview, () => needsPresetWeatherReview);
 
 function modeLabel(): string {
   return state.method === 'advanced' ? 'Advanced' : state.method === 'theme' ? 'Theme' : 'Basic';
@@ -119,6 +121,7 @@ function modeLabel(): string {
 
 function activeError(): string | null {
   if (needsDrivingLineReview) return 'Choose Driving Line Assistance before sharing.';
+  if (needsPresetWeatherReview && state.room.weather.method === 'preset') return 'Choose Preset Weather before sharing.';
   const shuffleError = state.method === 'advanced' ? validateAdvanced(state.advanced, yearUpperLimits).join(' ') || null
     : state.method === 'basic' ? validateBasePp(ppInput.valueAsNumber) : null;
   return shuffleError ?? (validateRoom(state.room).join(' ') || null);
@@ -158,7 +161,7 @@ function updateStatus(): void {
   const defaults = createDefaultState();
   const modified = state.method !== defaults.method || JSON.stringify(state.basic) !== JSON.stringify(defaults.basic) || state.allocation !== defaults.allocation || JSON.stringify(state.room) !== JSON.stringify(createRoomDefaults());
   get('advanced-error').textContent = state.method === 'advanced' ? error ?? '' : '';
-  get('configuration-status').textContent = needsDrivingLineReview ? 'Review Driving Line Assistance' : error ? state.method === 'advanced' ? 'Check Advanced Settings' : 'Check Base PP' : modified ? 'Modified configuration' : 'Default configuration';
+  get('configuration-status').textContent = needsDrivingLineReview ? 'Review Driving Line Assistance' : needsPresetWeatherReview && state.room.weather.method === 'preset' ? 'Review Preset Weather' : error ? state.method === 'advanced' ? 'Check Advanced Settings' : 'Check Base PP' : modified ? 'Modified configuration' : 'Default configuration';
   decrease.disabled = state.method !== 'basic' || error !== null || state.basic.basePp <= basePp.min;
   increase.disabled = state.method !== 'basic' || error !== null || state.basic.basePp >= basePp.max;
   get<HTMLButtonElement>('copy-link').disabled = error !== null || loadFailed || copying;
@@ -272,6 +275,7 @@ function loadFromLocation(): void {
   get('room-reset-status').textContent = '';
   loadFailed = false;
   needsDrivingLineReview = false;
+  needsPresetWeatherReview = false;
   linkedSnapshot = null;
   const defaults = createDefaultState();
   state.method = defaults.method;
@@ -286,12 +290,13 @@ function loadFromLocation(): void {
       const snapshot = loaded.shuffle;
       state.room = loaded.room;
       needsDrivingLineReview = loaded.needsDrivingLineReview;
+      needsPresetWeatherReview = loaded.needsPresetWeatherReview;
       state.method = snapshot.method;
       if (snapshot.method === 'basic') state.basic = snapshot.settings;
       else if (snapshot.method === 'theme') state.theme = snapshot.settings;
       else state.advanced = snapshot.settings;
       state.allocation = snapshot.allocation;
-      linkedSnapshot = needsDrivingLineReview ? null : encodeActiveSnapshot(state);
+      linkedSnapshot = needsDrivingLineReview || needsPresetWeatherReview ? null : encodeActiveSnapshot(state);
       get('share-status').textContent = loaded.expandedCustomWeather ? 'Shared room settings loaded. Six weather slots were expanded to ten by repeating the final choice.' : loaded.scope === 'room' ? 'Shared room settings loaded.' : 'Shared Shuffle Race Settings loaded. Other room settings use defaults.';
     }
   } catch (error) {

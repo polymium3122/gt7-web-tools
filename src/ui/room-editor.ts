@@ -1,7 +1,7 @@
 import { CUSTOM_WEATHER_SLOTS, roomFields, roomGroupLabels, roomGroups, weatherDisabled, formatRoomValue, type RoomField, type RoomState, type RoomGroup } from '../domain/room.ts';
 import { weatherOptions } from '../domain/weather.ts';
 
-export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>RoomState,changed:(group:RoomGroup,key:string)=>void,needsDrivingLineReview:()=>boolean=()=>false) {
+export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>RoomState,changed:(group:RoomGroup,key:string)=>void,needsDrivingLineReview:()=>boolean=()=>false,needsPresetWeatherReview:()=>boolean=()=>false) {
   const updates:(()=>void)[]=[];
   for(const group of roomGroups) {
     const section=document.createElement('section'); section.className='room-section';
@@ -20,15 +20,18 @@ export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>Roo
       if(field.kind === 'select') {
         const select=document.createElement('select'); select.id=id;
         for(const option of field.options) select.add(new Option(option.label,option.id));
-        if(group === 'driving' && key === 'drivingLine') {
+        const drivingReview=group === 'driving' && key === 'drivingLine';
+        const presetReview=group === 'weather' && key === 'preset';
+        const needsChoice=()=>drivingReview && needsDrivingLineReview() || presetReview && needsPresetWeatherReview() && read().weather.method === 'preset';
+        if(drivingReview || presetReview) {
           const placeholder=new Option('Choose an option',''); placeholder.disabled=true;placeholder.hidden=true;select.add(placeholder);
-          const note=document.createElement('p');note.className='field-hint';note.id='driving-line-review';
-          note.textContent='This older link uses Off/On. Choose No Limit or Prohibited before sharing.';
+          const note=document.createElement('p');note.className='field-hint';note.id=drivingReview ? 'driving-line-review' : 'preset-weather-review';
+          note.textContent=drivingReview ? 'This older link uses Off/On. Choose No Limit or Prohibited before sharing.' : 'Random is no longer a preset. Choose a preset weather option or switch to Custom Weather before sharing.';
           select.setAttribute('aria-describedby',note.id);card.append(note);
-          updates.push(()=>{note.hidden=!needsDrivingLineReview();select.setAttribute('aria-invalid',String(needsDrivingLineReview()));});
+          updates.push(()=>{note.hidden=!needsChoice();select.setAttribute('aria-invalid',String(needsChoice()));});
         }
         select.addEventListener('change',()=>{values()[key]=select.value;changed(group,key);sync();}); card.append(select);
-        updates.push(()=>{select.value=group === 'driving' && key === 'drivingLine' && needsDrivingLineReview() ? '' : String(values()[key]); select.disabled=disabled();card.classList.toggle('inactive-setting',disabled());});
+        updates.push(()=>{select.value=needsChoice() ? '' : String(values()[key]); select.disabled=disabled();card.classList.toggle('inactive-setting',disabled());});
       } else {
         const input=document.createElement('input'),output=document.createElement('output'); input.type='range'; input.id=id;
         input.min=String(field.kind === 'range' ? field.min : 0); input.max=String(field.kind === 'range' ? field.max : field.values.length-1); input.step=String(field.kind === 'range' ? field.step : 1);
@@ -47,7 +50,7 @@ export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>Roo
       const slots=document.createElement('div'); slots.className='weather-slots';custom.append(slots);grid.append(custom);
       for(let i=0;i<CUSTOM_WEATHER_SLOTS;i++) {
         const box=document.createElement('div'),label=document.createElement('label'),select=document.createElement('select');
-        select.id=`weather-slot-${i+1}`;label.htmlFor=select.id;label.textContent=`Slot ${i+1}${i === 0 ? ' — Weather at Start' : i === CUSTOM_WEATHER_SLOTS-1 ? ' — Weather at Finish' : ''}`;
+        select.id=`weather-slot-${i+1}`;label.htmlFor=select.id;label.textContent=`Slot ${i+1}${i === 0 ? ' — Weather at Start' : ''}`;
         for(const option of weatherOptions) select.add(new Option(option.label,option.id));
         select.addEventListener('change',()=>{read().customWeather[i]=select.value;changed('weather','customWeather');});box.append(label,select);slots.append(box);
         updates.push(()=>{select.value=read().customWeather[i];});

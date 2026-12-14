@@ -9,13 +9,13 @@ test('room defaults follow supplied lobby values and screenshot time defaults', 
   assert.deepEqual(room.general,{raceType:'fun',participants:16,autoStart:0});
   assert.deepEqual(room.track,{trackId:'6e659a',laps:3});
   assert.deepEqual(room.weather,{method:'preset',preset:'s01',equalConditions:'off',timeOfDay:'afternoon',timeSpeed:1});
-  assert.deepEqual(room.customWeather,Array(10).fill('s01'));
+  assert.deepEqual(room.customWeather,Array(10).fill('random'));
   assert.equal(room.race.visibleDamage,'off'); assert.equal(room.race.finishDelay,30);
   assert.equal(room.penalty.correctCourse,'off'); assert.equal(room.penalty.wrongWay,'on'); assert.equal(room.penalty.flags,'on');
   assert.equal(room.driving.drivingLine,'no-limit');
   assert.deepEqual(validateRoom(room),[]);
   const separate = createRoomDefaults(); room.customWeather[0]='r08'; room.general.participants=2;
-  assert.equal(separate.customWeather[0],'s01'); assert.equal(separate.general.participants,16);
+  assert.equal(separate.customWeather[0],'random'); assert.equal(separate.general.participants,16);
 });
 
 test('every declared room option and numeric endpoint validates; invalid values never coerce', () => {
@@ -35,7 +35,7 @@ test('weather dependencies retain drafts and normalize inactive shared values', 
   assert.deepEqual(weatherDisabled(room),{preset:false,equalConditions:false,timeSpeed:false,customWeather:true});
   room.customWeather[0]='r08'; room.weather.equalConditions='on'; room.weather.timeSpeed=30;
   assert.equal(weatherDisabled(room).timeSpeed,true); assert.equal(effectiveRoom(room).weather.timeSpeed,1);
-  assert.equal(effectiveRoom(room).customWeather[0],'s01'); assert.equal(room.customWeather[0],'r08');
+  assert.equal(effectiveRoom(room).customWeather[0],'random'); assert.equal(room.customWeather[0],'r08');
   room.weather.method='custom';
   assert.deepEqual(weatherDisabled(room),{preset:true,equalConditions:true,timeSpeed:false,customWeather:false});
   assert.equal(effectiveRoom(room).weather.equalConditions,'off');
