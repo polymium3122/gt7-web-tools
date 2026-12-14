@@ -72,10 +72,9 @@ export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>Roo
       grid.append(card);
     }
     if(group === 'weather') {
-      const custom=document.createElement('fieldset'); custom.className='custom-weather';
-      const legend=document.createElement('legend'); legend.textContent='Custom Weather'; custom.append(legend);
-      const hint=document.createElement('p'); hint.className='field-hint'; hint.textContent=`${CUSTOM_WEATHER_SLOTS} weather slots, from start to finish.`; custom.append(hint);
-      const slots=document.createElement('div'); slots.className='weather-slots';custom.append(slots);grid.append(custom);
+      const custom=document.createElement('details'); custom.className='custom-weather'; custom.open=true;
+      const summary=document.createElement('summary'); summary.textContent='Custom Weather'; custom.append(summary);
+      const slots=document.createElement('fieldset'); slots.className='weather-slots';slots.setAttribute('aria-label','Custom Weather slots');custom.append(slots);grid.append(custom);
       for(let i=0;i<CUSTOM_WEATHER_SLOTS;i++) {
         const box=document.createElement('div'),label=document.createElement('label');
         const id=`weather-slot-${i+1}`, title=`Slot ${i+1}${i === 0 ? ' \u2014 Weather at Start' : ''}`;
@@ -83,7 +82,7 @@ export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>Roo
         const button=choiceButton(id,title,weatherOptions,()=>read().customWeather[i],value=>{read().customWeather[i]=value;changed('weather','customWeather');},()=>weatherDisabled(read()).customWeather);
         box.append(label,button);slots.append(box);
       }
-      updates.push(()=>{custom.disabled=weatherDisabled(read()).customWeather;custom.classList.toggle('inactive-setting',custom.disabled);});
+      updates.push(()=>{slots.disabled=weatherDisabled(read()).customWeather;});
     }
   }
   function sync() {updates.forEach(update=>update());}

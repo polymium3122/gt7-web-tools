@@ -90,12 +90,12 @@ h3, .shuffle-heading { font-size: 1.4rem; font-weight: 600; margin: 0 0 1.2rem; 
 .room-section input[type="range"] { width: 100%; display: block; }
 .inactive-setting { opacity: .5; }
 .custom-weather { grid-column: 1 / -1; padding: 1.5rem 1.7rem; border: 1px solid #353b3d; border-radius: 8px; background: #171b1d; }
-.custom-weather legend { padding-inline: .4rem; color: #c2c8c5; }
+.custom-weather summary { cursor: pointer; min-height: 44px; align-content: center; }
 .weather-slots { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.5rem; margin-top: 1rem; }
 @media (max-width: 600px) { .custom-weather { padding: 1.3rem; } }
 
 .setting-card > label, .setting-card > .setting-label,
-.custom-weather legend, .weather-slots label {
+.custom-weather summary, .weather-slots label {
   font-size: 1.3rem;
   font-weight: 650;
   line-height: 1.35;
