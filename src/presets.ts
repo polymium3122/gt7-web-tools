@@ -18,13 +18,16 @@ const files = import.meta.glob<string>('./data/presets/*.md',{query:'?raw',impor
 for (const [path,markdown] of Object.entries(files).sort(([a],[b])=>a.localeCompare(b))) {
   const id = path.split('/').at(-1)!.replace(/\.md$/,'');
   const preset = parsePreset(markdown,id);
-  const card = document.createElement('a'); card.className = 'preset-card'; card.href = presetSettingsUrl(location.href,preset);
+  const card = document.createElement('article'); card.className = 'preset-card';
   card.setAttribute('aria-labelledby',`preset-${id}`); card.setAttribute('aria-describedby',`preset-${id}-description`);
   const title = document.createElement('h2'); title.id = `preset-${id}`; title.textContent = preset.title;
   const description = document.createElement('p'); description.id = `preset-${id}-description`; description.className = 'preset-description'; description.textContent = preset.description;
-  const samplesTitle = document.createElement('h3'); samplesTitle.textContent = 'Sample cars';
+  const sampleSection = document.createElement('details'); sampleSection.className = 'preset-samples';
+  const samplesTitle = document.createElement('summary'); samplesTitle.textContent = 'Sample cars';
   const samples = document.createElement('ul');
   for (const name of preset.sampleCars) { const item = document.createElement('li'); item.textContent = name; samples.append(item); }
-  const action = document.createElement('span'); action.className = 'preset-action'; action.textContent = 'Use preset →';
-  card.append(title,description,samplesTitle,samples,action); grid.append(card);
+  sampleSection.append(samplesTitle,samples);
+  const action = document.createElement('a'); action.className = 'preset-action'; action.textContent = 'Use preset →';
+  action.href = presetSettingsUrl(location.href,preset); action.setAttribute('aria-label',`Use preset: ${preset.title}`);
+  card.append(title,description,sampleSection,action); grid.append(card);
 }
