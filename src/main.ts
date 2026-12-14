@@ -39,6 +39,7 @@ app.innerHTML = `
         <h3 class="shuffle-heading">Shuffle Race Settings</h3>
         <div class="settings-grid">
           <div class="setting-card method-card"><label for="creation-method">Car List Creation Method</label><select id="creation-method"><option value="basic">Basic Settings</option><option value="advanced">Advanced Settings</option><option value="theme">Select from Theme</option></select></div>
+          <div class="setting-card car-list-placeholder"><p class="car-list-placeholder-title">Current Car List</p><p class="car-list-placeholder-note">Placeholder</p></div>
           <div class="setting-card" data-basic><label for="car-types">Car Types</label><select id="car-types">${options(basicCarTypes, state.basic.carTypes)}</select></div>
           <div class="setting-card pp-card" data-basic>
             <label for="base-pp">Base PP</label>

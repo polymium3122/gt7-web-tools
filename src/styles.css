@@ -21,7 +21,11 @@ h2 { font-size: 1.5rem; font-weight: 600; margin: 0; }
 .setting-card { margin: 0; padding: 1.5rem 1.7rem; background: #171b1d; border: 1px solid #353b3d; border-radius: 8px; min-height: 132px; }
 .setting-label, dt { color: #c2c8c5; font-size: .9rem; font-weight: 500; }
 dd, .setting-card strong { display: block; margin: .7rem 0 0; font-size: 1.15rem; color: #dce977; font-weight: 600; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.method-card { grid-column: 1 / -1; border-left: 3px solid #dce977; position: relative; padding-right: 40%; }
+.method-card { border-left: 3px solid #dce977; }
+.car-list-placeholder { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; color: #b6bdbb; text-align: center; }
+.car-list-placeholder p { margin: 0; }
+.car-list-placeholder-title { font-size: 1.3rem; }
+.car-list-placeholder-note { font-size: .875rem; }
 .method-note { position: absolute; right: 1.7rem; top: 50%; transform: translateY(-50%); color: #b6bdbb; font-size: .875rem; max-width: 32%; }
 .unit { font-size: .875rem; color: #b6bdbb; margin-left: .5rem; letter-spacing: 0; }
 .milestone-note { font-size: .875rem; color: #b6bdbb; margin: 1.3rem 0 0; }
@@ -71,7 +75,6 @@ footer { display: flex; justify-content: space-between; gap: 1rem; border-top: 1
 
 [hidden] { display: none !important; }
 .advanced-fields { display: contents; }
-.method-card { padding-right: 1.7rem; }
 .slider-value { display: block; color: #dce977; font-size: 1.15rem; margin-top: .6rem; }
 .advanced-fields input[type="range"] { width: 100%; display: block; }
 .multi-trigger { display: block; width: 100%; margin-top: .6rem; text-align: left; color: #dce977; }
@@ -151,6 +154,7 @@ a { color: #dce977; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 @media (max-width: 1024px) {
   .settings-grid { grid-template-columns: minmax(0,1fr); }
+  .car-list-placeholder { grid-column: auto; grid-row: auto; }
   .car-table-wrap { display: none; }
   .car-compact-list { display: grid; gap: .75rem; margin-top: 1.25rem; }
   .car-compact-row { padding: 1rem; border: 1px solid #353b3d; border-radius: 8px; background: #171b1d; }
