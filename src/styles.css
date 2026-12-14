@@ -103,3 +103,9 @@ h3, .shuffle-heading { font-size: 1.4rem; font-weight: 600; margin: 0 0 1.2rem; 
   overflow-wrap: anywhere;
 }
 .multi-trigger { font-size: 1.15rem; }
+
+.single-choice-trigger { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+.single-selection-dialog { width: min(100% - 2rem, 640px); }
+.single-selection-dialog > label { margin-top: 1rem; }
+.single-selection-dialog .selection-list label { border-radius: 4px; overflow-wrap: anywhere; }
+.single-selection-dialog .selection-list label:has(input:checked) { background: #303828; color: #ecf6a4; }

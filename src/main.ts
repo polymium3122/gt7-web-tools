@@ -267,6 +267,7 @@ function loadFromLocation(): void {
   if (dialog.open) dialog.close('cancel');
   if (roomDialog.open) roomDialog.close('cancel');
   advancedEditor.close();
+  roomEditor.close();
   clearTextOutput();
   get('load-error').hidden = true;
   get('share-output').hidden = true;
