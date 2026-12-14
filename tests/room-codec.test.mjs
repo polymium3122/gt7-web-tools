@@ -10,6 +10,17 @@ import { weatherOptions } from '../src/domain/weather.ts';
 const fragment=value=>'#settings='+encodeURIComponent(JSON.stringify(value));
 const wire=state=>JSON.parse(decodeURIComponent(encodeRoomSnapshot(state).slice(10)));
 
+test('Random weather shares and exports in preset mode and all ten custom slots', () => {
+  const state=createRoomEditorState();state.room.weather.preset='random';
+  assert.equal(decodeRoomSnapshot(encodeRoomSnapshot(state)).room.weather.preset,'random');
+  assert.ok(roomSettingsText(state).includes('Preset Weather: Random'));
+  state.room.weather.method='custom';state.room.customWeather=Array(10).fill('random');
+  const loaded=decodeRoomSnapshot(encodeRoomSnapshot(state));
+  assert.deepEqual(loaded.room.customWeather,Array(10).fill('random'));
+  assert.ok(roomSettingsText(state).includes('Custom Weather (Start → Finish): '+Array(10).fill('Random').join(' → ')));
+  assert.ok(!Object.hasOwn(wire(state).room.weather,'preset'));
+});
+
 test('full room links round trip every Shuffle method with deterministic effective weather', () => {
   for(const method of ['basic','theme','advanced']) {
     const state=createRoomEditorState(); state.method=method;

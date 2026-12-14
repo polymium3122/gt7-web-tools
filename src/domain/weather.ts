@@ -1,6 +1,8 @@
 // Metadata reference: auto-lounge/apps/lounge-drive-web/src/components/CustomRaceEventSettingModal/constants.ts
-// Inspected 2026-12-14. User confirmed six S01 custom slots and repository conditions.
+// Inspected 2026-12-14. Random was added at the user's request.
+// Slot count and defaults are defined in room.ts; other choices retain source labels.
 export const weatherOptions = [
+  { "id": "random", "label": "Random" },
   {
     "id": "s01",
     "label": "S01: Dry, Cloudless and Pleasant"

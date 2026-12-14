@@ -45,9 +45,9 @@ test('weather dependencies retain drafts and normalize inactive shared values', 
 test('reference catalogs preserve track identities and the existing weather metadata', () => {
   assert.equal(tracks.length,132); assert.equal(new Set(tracks.map(t=>t.id)).size,132);
   assert.equal(tracks.find(t=>t.id==='6e659a').label,'Northern Isle Speedway');
-  assert.equal(weatherOptions.length,32); assert.equal(new Set(weatherOptions.map(o=>o.id)).size,32);
+  assert.equal(weatherOptions.length,33); assert.equal(new Set(weatherOptions.map(o=>o.id)).size,33);
   assert.equal(timesOfDay.length,11);
-  for (const customWeather of [[],Array(9).fill('s01'),Array(11).fill('s01'),['random',...Array(9).fill('s01')]]) {
+  for (const customWeather of [[],Array(9).fill('s01'),Array(11).fill('s01'),['unknown',...Array(9).fill('s01')]]) {
     assert.ok(validateRoom({...createRoomDefaults(),customWeather}).length);
   }
 });
