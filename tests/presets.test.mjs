@@ -20,7 +20,7 @@ test('all seven supplied presets retain their titles, descriptions, and sample l
     assert.ok(preset.sampleCars.length>=3);
     assert.ok(preset.sampleCars.every(name=>source.includes(`- ${name}`)));
     const url = new URL(presetSettingsUrl('https://example.com/project/presets.html?old=1#presets',preset));
-    assert.equal(url.pathname,'/project/settings.html'); assert.equal(url.search,'');
+    assert.equal(url.pathname,'/project/settings.html'); assert.equal(url.searchParams.get('preset'),preset.id); assert.equal(url.searchParams.has('old'),false);
     const restored = decodeRoomSnapshot(url.hash);
     assert.equal(restored.scope,'room'); assert.equal(restored.shuffle.method,'advanced');
     assert.deepEqual(restored.shuffle.settings,preset.state.advanced);

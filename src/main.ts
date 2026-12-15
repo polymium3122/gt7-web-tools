@@ -10,7 +10,9 @@ import { validateAdvanced } from './domain/advanced.ts';
 import { yearUpperLimits } from './domain/catalogs.ts';
 import { roomSettingsText as settingsText } from './sharing/room-text.ts';
 import { copyText } from './sharing/clipboard.ts';
-import { mountSavedSetups } from './ui/saved-setups.ts';
+import { configurationStore, configurationUrl, suggestedCopyName, nameDialog } from './ui/configurations.ts';
+import { presets } from './domain/preset-catalog.ts';
+import type { SavedSetup } from './storage/saved-setups.ts';
 
 const state = createRoomEditorState();
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -34,7 +36,7 @@ app.innerHTML = `
       <div class="section-heading"><h2 id="settings-title">Room Settings</h2><span id="configuration-status" class="section-note" role="status">Default configuration</span></div>
       <div id="load-error" class="load-error" hidden><p id="load-error-message" role="alert"></p><button id="open-defaults" type="button">Open Defaults</button></div>
       <p id="link-state" class="link-state" role="status"></p>
-      <div id="saved-setups-host"></div>
+      <div class="configuration-heading"><h2 id="configuration-name"></h2><p id="configuration-origin" class="field-hint"></p><div class="form-actions"><button id="save-configuration" type="button">Save Configuration</button><button id="duplicate-configuration" type="button">Duplicate</button><a href="./saved.html">Saved Room Configurations</a></div><p id="configuration-feedback" role="status"></p></div>
       <form id="basic-form" novalidate>
         <fieldset id="editor-fields">
         <div id="general-fields"></div>
@@ -62,14 +64,13 @@ app.innerHTML = `
         <p id="advanced-error" class="field-error" role="alert"></p>
         <div class="form-actions"><button id="reset-basic" type="button" class="secondary-button">Reset Basic Settings</button><p id="reset-status" class="field-hint" role="status"></p></div>
         <div id="room-following"></div>
-        <div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="copy-settings" type="button" class="secondary-button">Copy Settings</button><button id="save-setup" type="button">Save Setup</button><button id="reset-room" type="button" class="secondary-button">Reset Room Settings</button><p id="room-reset-status" class="field-hint" role="status"></p></div>
-        </fieldset>
+        </fieldset><div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="copy-settings" type="button" class="secondary-button">Copy Settings</button><button id="reset-room" type="button" class="secondary-button">Reset Room Settings</button><p id="room-reset-status" class="field-hint" role="status"></p></div>
       </form>
       <p id="share-status" class="field-hint" role="status"></p>
       <div id="share-output" class="share-output" hidden><label for="share-url">Share link</label><textarea id="share-url" readonly rows="4" spellcheck="false"></textarea><p class="field-hint">This link is a snapshot. Later edits won’t change what it opens.</p></div>
       <p id="text-status" class="field-hint" role="status"></p>
       <div id="text-output" class="share-output" hidden><label for="settings-text">Settings text</label><textarea id="settings-text" readonly rows="10" spellcheck="false"></textarea><p class="field-hint">Paste this text into a message to share the current settings.</p></div>
-      <p class="milestone-note">Save a named setup in this browser, or copy a link or readable settings text to share it. Unsaved edits stay in this page until you reload it.</p>
+      <p class="milestone-note">Save a named room configuration in this browser, or copy a link or readable settings text to share it. Unsaved edits stay in this page until you reload it.</p>
     </section>
     <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
       <h2 id="reset-title">Reset Basic Settings?</h2>
@@ -119,16 +120,27 @@ const roomEditor = mountRoom(get('general-fields'), get('room-following'), () =>
   updateStatus();
 }, () => needsDrivingLineReview, () => needsPresetWeatherReview);
 
-const savedSetups = mountSavedSetups(get('saved-setups-host'),{
-  snapshot:() => {
-    if (loadFailed || activeError()) throw new Error('Resolve the settings errors before saving.');
-    return encodeActiveSnapshot(state);
-  },
-  load:(snapshot,name) => {
-    const url = new URL(location.href); url.hash = snapshot;
-    history.replaceState(null,'',url); loadFromLocation();
-    get('share-status').textContent = `Saved setup “${name}” loaded.`;
-  },
+const store = configurationStore();
+let currentSaved: SavedSetup | null = null;
+let presetTitle: string | null = null;
+let configurationName = 'Untitled room configuration';
+function isPreset() { return presetTitle !== null; }
+function openSaved(item: SavedSetup) { history.replaceState(null,'',configurationUrl(item.id)); loadFromLocation(); }
+function configurationFeedback(message: string) { get('configuration-feedback').textContent = message; }
+get('duplicate-configuration').addEventListener('click',()=>{
+  try {
+    const snapshot = encodeActiveSnapshot(state);
+    const initial = suggestedCopyName(configurationName,store.read());
+    nameDialog('Duplicate Configuration',initial,name=>openSaved(store.save(name,snapshot)));
+  } catch(error) { configurationFeedback(error instanceof Error ? error.message : 'Could not duplicate configuration.'); }
+});
+get('save-configuration').addEventListener('click',()=>{
+  if (isPreset() || loadFailed || activeError()) return;
+  try {
+    const snapshot = encodeActiveSnapshot(state);
+    if (currentSaved) { currentSaved = store.save(currentSaved.name,snapshot,currentSaved); const url = new URL(location.href); url.hash = ''; history.replaceState(null,'',url); linkedSnapshot = snapshot; updateStatus(); configurationFeedback('Changes saved.'); }
+    else nameDialog('Save Configuration','',name=>openSaved(store.save(name,snapshot)));
+  } catch(error) { configurationFeedback(error instanceof Error ? error.message : 'Could not save configuration.'); }
 });
 
 function modeLabel(): string {
@@ -182,7 +194,15 @@ function updateStatus(): void {
   increase.disabled = state.method !== 'basic' || error !== null || state.basic.basePp >= basePp.max;
   get<HTMLButtonElement>('copy-link').disabled = error !== null || loadFailed || copying;
   get<HTMLButtonElement>('copy-settings').disabled = error !== null || loadFailed || copying;
-  savedSetups.sync(error === null && !loadFailed);
+  get('configuration-name').textContent = `Name: ${configurationName}`;
+  get('configuration-origin').textContent = isPreset() ? `From preset: ${presetTitle}. Duplicate to edit your own copy.` : currentSaved ? 'Your room configuration' : linkedSnapshot ? 'Shared room configuration' : 'New room configuration';
+  get<HTMLButtonElement>('save-configuration').hidden = isPreset();
+  get('save-configuration').textContent = currentSaved ? 'Save Changes' : 'Save Configuration';
+  get<HTMLButtonElement>('save-configuration').disabled = error !== null || loadFailed;
+  get<HTMLButtonElement>('duplicate-configuration').disabled = error !== null || loadFailed;
+  get<HTMLFieldSetElement>('editor-fields').disabled = loadFailed || isPreset();
+  get<HTMLButtonElement>('reset-room').disabled = loadFailed || isPreset();
+  get('configuration-feedback').textContent = currentSaved && !error && currentSaved.snapshot !== encodeActiveSnapshot(state) ? 'Unsaved changes' : '';
   const matchesLink = !error && linkedSnapshot === encodeActiveSnapshot(state);
   get('link-state').textContent = loadFailed ? '' : linkedSnapshot
     ? matchesLink ? 'These settings match the current link.' : 'Changes are not in the current link. Copy a new link to share them.'
@@ -204,7 +224,8 @@ function clearTextOutput(): void {
 
 function currentText(): string {
   const matches = linkedSnapshot === encodeActiveSnapshot(state);
-  return settingsText(state, matches ? location.href : undefined);
+  const portable = new URL(location.href); portable.searchParams.delete('preset'); portable.searchParams.delete('configuration'); portable.hash = encodeActiveSnapshot(state);
+  return settingsText(state, matches ? portable.href : undefined);
 }
 
 function setPp(value: number): void {
@@ -276,12 +297,14 @@ dialog.addEventListener('close', () => {
 function clearLink(): void {
   const url = new URL(location.href);
   url.hash = '';
+  url.searchParams.delete('preset');
   history.replaceState(null, '', url.href);
   linkedSnapshot = null;
 }
 
 function loadFromLocation(): void {
-  savedSetups.close();
+  document.querySelector<HTMLDialogElement>('.saved-setup-dialog')?.close();
+  currentSaved = null; presetTitle = null; configurationName = 'Untitled room configuration';
   if (dialog.open) dialog.close('cancel');
   if (roomDialog.open) roomDialog.close('cancel');
   advancedEditor.close();
@@ -304,7 +327,19 @@ function loadFromLocation(): void {
   state.room = createRoomDefaults();
   state.allocation = defaults.allocation;
   try {
-    const loaded = decodeSnapshot(location.hash);
+    const params = new URL(location.href).searchParams;
+    let source = location.hash;
+    if (params.has('preset')) {
+      const preset = presets.find(item=>item.id === params.get('preset'));
+      if (!preset) throw new Error('This preset could not be found.');
+      presetTitle = preset.title; configurationName = preset.title;
+      source = encodeActiveSnapshot(preset.state);
+    } else if (params.has('configuration')) {
+      currentSaved = store.load(params.get('configuration')!);
+      configurationName = currentSaved.name;
+      if (!source || source === '#settings') source = currentSaved.snapshot;
+    } else if (source && source !== '#settings') configurationName = 'Shared room configuration';
+    const loaded = decodeSnapshot(source);
     if (loaded) {
       const snapshot = loaded.shuffle;
       state.room = loaded.room;
@@ -338,12 +373,13 @@ function loadFromLocation(): void {
 get('reset-room').addEventListener('click', () => { roomDialog.returnValue = ''; roomDialog.showModal(); });
 roomDialog.addEventListener('close', () => {
   if (roomDialog.returnValue !== 'reset') return;
-  clearLink();
+  const url = new URL(location.href); url.hash = encodeActiveSnapshot(createRoomEditorState()); history.replaceState(null,'',url);
   loadFromLocation();
   get('room-reset-status').textContent = 'All room settings restored to defaults.';
 });
 
 get('open-defaults').addEventListener('click', () => {
+  const url = new URL(location.href); url.searchParams.delete('configuration'); url.searchParams.delete('preset'); history.replaceState(null,'',url);
   clearLink();
   loadFromLocation();
   carTypes.focus();
@@ -354,8 +390,9 @@ get('copy-link').addEventListener('click', async () => {
   copying = true;
   let shareUrl: string;
   try {
-    shareUrl = createActiveShareUrl(location.href, state);
-    history.replaceState(null, '', shareUrl);
+    const portable = new URL(location.href); portable.searchParams.delete('preset'); portable.searchParams.delete('configuration');
+    shareUrl = createActiveShareUrl(portable.href, state);
+    if (!isPreset() && !currentSaved) { const local = new URL(location.href); local.hash = encodeActiveSnapshot(state); history.replaceState(null,'',local); }
   } catch (error) {
     copying = false;
     get('share-status').textContent = error instanceof Error ? error.message : 'Unable to create a share link.';
@@ -405,5 +442,6 @@ document.querySelector<HTMLAnchorElement>('.skip-link')?.addEventListener('click
   get('settings').focus();
   get('settings').scrollIntoView({ block: 'start' });
 });
+window.addEventListener('beforeunload', event=>{ if(currentSaved && !loadFailed && (activeError() || currentSaved.snapshot !== encodeActiveSnapshot(state))) {event.preventDefault();event.returnValue='';} });
 window.addEventListener('hashchange', loadFromLocation);
 loadFromLocation();

@@ -81,6 +81,7 @@ export function parsePreset(markdown: string, id: string): Preset {
 
 export function presetSettingsUrl(pageUrl: string, preset: Preset): string {
   const url = new URL('./settings.html',pageUrl);
+  url.searchParams.set('preset',preset.id);
   url.hash = encodeRoomSnapshot(preset.state);
   return url.href;
 }
