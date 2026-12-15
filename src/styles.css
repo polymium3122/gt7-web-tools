@@ -59,7 +59,7 @@ fieldset:disabled { opacity: .5; }
 .link-state:empty { display: none; }
 .load-error { padding: 1rem 1.3rem; border: 1px solid #ffa8a0; border-radius: 8px; margin-bottom: 1rem; }
 .load-error p { margin-top: 0; color: #ffa8a0; }
-.share-output { margin-top: 1rem; padding: 1.3rem; background: #171b1d; border: 1px solid #535d60; border-radius: 8px; }
+.share-output { margin-top: 1rem; }
 textarea { width: 100%; resize: vertical; min-height: 6rem; font: inherit; font-size: .875rem; margin-top: .6rem; padding: .75rem; background: #101213; color: #f4f5ef; border: 1px solid #647075; border-radius: 4px; overflow-wrap: anywhere; }
 footer { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid #34383a; padding-block: 1.4rem 2rem; margin-top: 4rem; color: #a6afab; font-size: .8rem; }
 @media (max-width: 600px) {
