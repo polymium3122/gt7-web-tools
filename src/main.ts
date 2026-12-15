@@ -27,17 +27,12 @@ app.innerHTML = `
   <header id="page-top" class="masthead" tabindex="-1"><span class="wordmark">GT7 <span>/</span> LOBBY COMPANION</span><span class="edition">SHUFFLE RACE</span></header>
   <main>
     <nav class="page-back" aria-label="Page navigation"><a href="./">← Back to Home</a></nav>
-    <div class="intro">
-      <p class="eyebrow">YOUR NEXT GRID STARTS HERE</p>
-      <h1>Leave the car to chance.<br><span>Set the rest.</span></h1>
-      <p class="lede">Prepare your Gran Turismo 7 Shuffle Race settings in one place.</p>
-    </div>
+      <div class="configuration-heading"><h1 id="configuration-name"></h1><p id="configuration-origin" class="field-hint"></p><p id="preset-readonly-notice" class="preset-readonly-notice" hidden>Preset settings are locked and read-only. Choose Duplicate to create an editable copy.</p><div class="form-actions"><button id="save-configuration" type="button">Save Configuration</button><button id="duplicate-configuration" type="button">Duplicate</button><a href="./saved.html">Saved Room Configurations</a></div><p id="configuration-feedback" role="status"></p></div>
+      <div class="room-actions" aria-label="Room actions"><div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="copy-settings" type="button" class="secondary-button">Copy Settings</button><button id="reset-room" type="button" class="secondary-button">Reset Room Settings</button><p id="room-reset-status" class="field-hint" role="status"></p></div></div>
     <section id="settings" aria-labelledby="settings-title" tabindex="-1">
       <div class="section-heading"><h2 id="settings-title">Room Settings</h2><span id="configuration-status" class="section-note" role="status">Default configuration</span></div>
       <div id="load-error" class="load-error" hidden><p id="load-error-message" role="alert"></p><button id="open-defaults" type="button">Open Defaults</button></div>
       <p id="link-state" class="link-state" role="status"></p>
-      <div class="configuration-heading"><h2 id="configuration-name"></h2><p id="configuration-origin" class="field-hint"></p><p id="preset-readonly-notice" class="preset-readonly-notice" hidden>Preset settings are locked and read-only. Choose Duplicate to create an editable copy.</p><div class="form-actions"><button id="save-configuration" type="button">Save Configuration</button><button id="duplicate-configuration" type="button">Duplicate</button><a href="./saved.html">Saved Room Configurations</a></div><p id="configuration-feedback" role="status"></p></div>
-      <div class="room-actions" aria-label="Room actions"><div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="copy-settings" type="button" class="secondary-button">Copy Settings</button><button id="reset-room" type="button" class="secondary-button">Reset Room Settings</button><p id="room-reset-status" class="field-hint" role="status"></p></div></div>
       <form id="basic-form" novalidate>
         <fieldset id="editor-fields">
         <div id="general-fields"></div>
@@ -136,6 +131,9 @@ const store = configurationStore();
 let currentSaved: SavedSetup | null = null;
 let presetTitle: string | null = null;
 let configurationName = 'Untitled room configuration';
+let cleanDraft: string | null = null;
+function draftFingerprint() { return JSON.stringify({state,basePpDraft:ppInput.value,needsDrivingLineReview,needsPresetWeatherReview}); }
+function hasUnsavedChanges() { return !loadFailed && !isPreset() && cleanDraft !== null && draftFingerprint() !== cleanDraft; }
 function isPreset() { return presetTitle !== null; }
 function openSaved(item: SavedSetup) { history.replaceState(null,'',configurationUrl(item.id)); loadFromLocation(); }
 function configurationFeedback(message: string) { get('configuration-feedback').textContent = message; }
@@ -150,7 +148,7 @@ get('save-configuration').addEventListener('click',()=>{
   if (isPreset() || loadFailed || activeError()) return;
   try {
     const snapshot = encodeActiveSnapshot(state);
-    if (currentSaved) { currentSaved = store.save(currentSaved.name,snapshot,currentSaved); const url = new URL(location.href); url.hash = ''; history.replaceState(null,'',url); linkedSnapshot = snapshot; updateStatus(); configurationFeedback('Changes saved.'); }
+    if (currentSaved) { currentSaved = store.save(currentSaved.name,snapshot,currentSaved); const url = new URL(location.href); url.hash = ''; history.replaceState(null,'',url); linkedSnapshot = snapshot; cleanDraft = draftFingerprint(); updateStatus(); configurationFeedback('Changes saved.'); }
     else nameDialog('Save Configuration','',name=>openSaved(store.save(name,snapshot)));
   } catch(error) { configurationFeedback(error instanceof Error ? error.message : 'Could not save configuration.'); }
 });
@@ -216,7 +214,7 @@ function updateStatus(): void {
   get('editor-fields').classList.toggle('preset-readonly',isPreset() && !loadFailed);
   get<HTMLFieldSetElement>('editor-fields').disabled = loadFailed || isPreset();
   get<HTMLButtonElement>('reset-room').disabled = loadFailed || isPreset();
-  get('configuration-feedback').textContent = currentSaved && !error && currentSaved.snapshot !== encodeActiveSnapshot(state) ? 'Unsaved changes' : '';
+  get('configuration-feedback').textContent = hasUnsavedChanges() ? 'Unsaved changes' : '';
   const matchesLink = !error && linkedSnapshot === encodeActiveSnapshot(state);
   get('link-state').textContent = loadFailed ? '' : linkedSnapshot
     ? matchesLink ? 'These settings match the current link.' : 'Changes are not in the current link. Copy a new link to share them.'
@@ -316,7 +314,9 @@ function clearLink(): void {
   linkedSnapshot = null;
 }
 
-function loadFromLocation(): void {
+function loadFromLocation(preserveDirtyBaseline = false): void {
+  const previousCleanDraft = cleanDraft;
+  cleanDraft = null;
   if (shareDialog.open) shareDialog.close();
   if (textDialog.open) textDialog.close();
   document.querySelector<HTMLDialogElement>('.saved-setup-dialog')?.close();
@@ -383,6 +383,8 @@ function loadFromLocation(): void {
   roomEditor.sync();
   setPp(state.basic.basePp);
   syncMethod();
+  cleanDraft = preserveDirtyBaseline ? previousCleanDraft : draftFingerprint();
+  updateStatus();
   if (loadFailed) get('configuration-status').textContent = 'Settings link could not be loaded';
 }
 
@@ -390,7 +392,7 @@ get('reset-room').addEventListener('click', () => { roomDialog.returnValue = '';
 roomDialog.addEventListener('close', () => {
   if (roomDialog.returnValue !== 'reset') return;
   const url = new URL(location.href); url.hash = encodeActiveSnapshot(createRoomEditorState()); history.replaceState(null,'',url);
-  loadFromLocation();
+  loadFromLocation(true);
   get('room-reset-status').textContent = 'All room settings restored to defaults.';
 });
 
@@ -476,6 +478,10 @@ backToTop.addEventListener('click',()=>{
   window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
 });
 syncBackToTop();
-window.addEventListener('beforeunload', event=>{ if(currentSaved && !loadFailed && (activeError() || currentSaved.snapshot !== encodeActiveSnapshot(state))) {event.preventDefault();event.returnValue='';} });
-window.addEventListener('hashchange', loadFromLocation);
+// The browser supplies its native Leave/Stay dialog for links, Back, reload, and closing the tab.
+window.addEventListener('beforeunload', event=>{
+  if (!hasUnsavedChanges()) return;
+  event.preventDefault(); event.returnValue = '';
+});
+window.addEventListener('hashchange', () => loadFromLocation());
 loadFromLocation();
