@@ -214,3 +214,13 @@ a { color: #dce977; }
 #editor-fields.preset-readonly select:disabled,
 #editor-fields.preset-readonly input[type="number"]:disabled { color: #dce977; -webkit-text-fill-color: #dce977; opacity: 1; }
 #editor-fields.preset-readonly input[type="range"]:disabled { opacity: .85; cursor: default; }
+
+.room-actions { margin-bottom: 1.5rem; }
+.room-actions .form-actions { margin-top: 0; }
+.export-dialog { width: min(100% - 2rem, 680px); }
+.export-dialog[open] { display: flex; flex-direction: column; }
+.export-dialog > h2, .export-dialog > .field-hint, .export-dialog > .dialog-actions { flex-shrink: 0; }
+.export-dialog .share-output { min-height: 0; overflow-y: auto; }
+.export-dialog textarea { max-height: 45dvh; }
+.back-to-top { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 3; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 1.5rem; background: #dce977; color: #101213; box-shadow: 0 2px 12px #0006; }
+.back-to-top:hover:not(:disabled) { background: #ecf6a4; color: #101213; }

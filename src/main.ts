@@ -24,7 +24,7 @@ function options(items: readonly { id: string; label: string }[], selected: stri
 }
 
 app.innerHTML = `
-  <header class="masthead"><span class="wordmark">GT7 <span>/</span> LOBBY COMPANION</span><span class="edition">SHUFFLE RACE</span></header>
+  <header id="page-top" class="masthead" tabindex="-1"><span class="wordmark">GT7 <span>/</span> LOBBY COMPANION</span><span class="edition">SHUFFLE RACE</span></header>
   <main>
     <nav class="page-back" aria-label="Page navigation"><a href="./">← Back to Home</a></nav>
     <div class="intro">
@@ -37,6 +37,7 @@ app.innerHTML = `
       <div id="load-error" class="load-error" hidden><p id="load-error-message" role="alert"></p><button id="open-defaults" type="button">Open Defaults</button></div>
       <p id="link-state" class="link-state" role="status"></p>
       <div class="configuration-heading"><h2 id="configuration-name"></h2><p id="configuration-origin" class="field-hint"></p><p id="preset-readonly-notice" class="preset-readonly-notice" hidden>Preset settings are locked and read-only. Choose Duplicate to create an editable copy.</p><div class="form-actions"><button id="save-configuration" type="button">Save Configuration</button><button id="duplicate-configuration" type="button">Duplicate</button><a href="./saved.html">Saved Room Configurations</a></div><p id="configuration-feedback" role="status"></p></div>
+      <div class="room-actions" aria-label="Room actions"><div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="copy-settings" type="button" class="secondary-button">Copy Settings</button><button id="reset-room" type="button" class="secondary-button">Reset Room Settings</button><p id="room-reset-status" class="field-hint" role="status"></p></div></div>
       <form id="basic-form" novalidate>
         <fieldset id="editor-fields">
         <div id="general-fields"></div>
@@ -64,12 +65,20 @@ app.innerHTML = `
         <p id="advanced-error" class="field-error" role="alert"></p>
         <div class="form-actions"><button id="reset-basic" type="button" class="secondary-button">Reset Basic Settings</button><p id="reset-status" class="field-hint" role="status"></p></div>
         <div id="room-following"></div>
-        </fieldset><div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="copy-settings" type="button" class="secondary-button">Copy Settings</button><button id="reset-room" type="button" class="secondary-button">Reset Room Settings</button><p id="room-reset-status" class="field-hint" role="status"></p></div>
+        </fieldset>
       </form>
-      <p id="share-status" class="field-hint" role="status"></p>
-      <div id="share-output" class="share-output" hidden><label for="share-url">Share link</label><textarea id="share-url" readonly rows="4" spellcheck="false"></textarea><p class="field-hint">This link is a snapshot. Later edits won’t change what it opens.</p></div>
-      <p id="text-status" class="field-hint" role="status"></p>
-      <div id="text-output" class="share-output" hidden><label for="settings-text">Settings text</label><textarea id="settings-text" readonly rows="10" spellcheck="false"></textarea><p class="field-hint">Paste this text into a message to share the current settings.</p></div>
+      <dialog id="share-dialog" class="export-dialog" aria-labelledby="share-dialog-title">
+        <h2 id="share-dialog-title">Copy Share Link</h2>
+        <p id="share-status" class="field-hint" role="status"></p>
+        <div id="share-output" class="share-output" hidden><label for="share-url">Share link</label><textarea id="share-url" readonly rows="5" spellcheck="false"></textarea><p class="field-hint">This link is a snapshot. Later edits won’t change what it opens.</p></div>
+        <form method="dialog" class="dialog-actions"><button value="close" autofocus>Close</button></form>
+      </dialog>
+      <dialog id="text-dialog" class="export-dialog" aria-labelledby="text-dialog-title">
+        <h2 id="text-dialog-title">Copy Settings</h2>
+        <p id="text-status" class="field-hint" role="status"></p>
+        <div id="text-output" class="share-output" hidden><label for="settings-text">Settings text</label><textarea id="settings-text" readonly rows="12" spellcheck="false"></textarea><p class="field-hint">Paste this text into a message to share the current settings.</p></div>
+        <form method="dialog" class="dialog-actions"><button value="close" autofocus>Close</button></form>
+      </dialog>
       <p class="milestone-note">Save a named room configuration in this browser, or copy a link or readable settings text to share it. Unsaved edits stay in this page until you reload it.</p>
     </section>
     <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
@@ -82,6 +91,7 @@ app.innerHTML = `
       <form method="dialog" class="dialog-actions"><button value="cancel" autofocus>Keep changes</button><button value="reset" class="primary-button">Reset room</button></form>
     </dialog>
   </main>
+  <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top" title="Back to top" hidden>↑</button>
   <footer><span>An unofficial community tool for Gran Turismo 7.</span><span>Shuffle Race Settings</span></footer>
 `;
 
@@ -102,6 +112,8 @@ const method = get<HTMLSelectElement>('creation-method');
 const theme = get<HTMLSelectElement>('theme');
 const dialog = get<HTMLDialogElement>('reset-dialog');
 const roomDialog = get<HTMLDialogElement>('room-reset-dialog');
+const shareDialog = get<HTMLDialogElement>('share-dialog');
+const textDialog = get<HTMLDialogElement>('text-dialog');
 let linkedSnapshot: string | null = null;
 let loadFailed = false;
 let needsDrivingLineReview = false;
@@ -305,6 +317,8 @@ function clearLink(): void {
 }
 
 function loadFromLocation(): void {
+  if (shareDialog.open) shareDialog.close();
+  if (textDialog.open) textDialog.close();
   document.querySelector<HTMLDialogElement>('.saved-setup-dialog')?.close();
   currentSaved = null; presetTitle = null; configurationName = 'Untitled room configuration';
   if (dialog.open) dialog.close('cancel');
@@ -398,11 +412,16 @@ get('copy-link').addEventListener('click', async () => {
   } catch (error) {
     copying = false;
     get('share-status').textContent = error instanceof Error ? error.message : 'Unable to create a share link.';
+    shareDialog.showModal();
     return;
   }
   const snapshot = encodeActiveSnapshot(state);
   linkedSnapshot = snapshot;
   updateStatus();
+  get<HTMLTextAreaElement>('share-url').value = shareUrl;
+  get('share-output').hidden = false;
+  get('share-status').textContent = 'Copying link…';
+  shareDialog.showModal();
   const copied = await copyText(shareUrl, navigator.clipboard);
   copying = false;
   updateStatus();
@@ -412,7 +431,7 @@ get('copy-link').addEventListener('click', async () => {
   get<HTMLTextAreaElement>('share-url').value = shareUrl;
   get('share-output').hidden = false;
   get('share-status').textContent = copied ? 'Snapshot link copied.' : 'Automatic copying was unavailable. Select and copy the link below.';
-  if (!copied) {
+  if (!copied && shareDialog.open) {
     get<HTMLTextAreaElement>('share-url').focus();
     get<HTMLTextAreaElement>('share-url').select();
   }
@@ -423,6 +442,11 @@ get('copy-settings').addEventListener('click', async () => {
   const text = currentText();
   copying = true;
   updateStatus();
+  exportedText = text;
+  get<HTMLTextAreaElement>('settings-text').value = text;
+  get('text-output').hidden = false;
+  get('text-status').textContent = 'Copying settings…';
+  textDialog.showModal();
   const copied = await copyText(text, navigator.clipboard);
   copying = false;
   updateStatus();
@@ -432,7 +456,7 @@ get('copy-settings').addEventListener('click', async () => {
   get<HTMLTextAreaElement>('settings-text').value = text;
   get('text-output').hidden = false;
   get('text-status').textContent = copied ? 'Settings text copied.' : 'Automatic copying was unavailable. Select and copy the settings text below.';
-  if (!copied) {
+  if (!copied && textDialog.open) {
     get<HTMLTextAreaElement>('settings-text').focus();
     get<HTMLTextAreaElement>('settings-text').select();
   }
@@ -444,6 +468,14 @@ document.querySelector<HTMLAnchorElement>('.skip-link')?.addEventListener('click
   get('settings').focus();
   get('settings').scrollIntoView({ block: 'start' });
 });
+const backToTop = get<HTMLButtonElement>('back-to-top');
+function syncBackToTop() { backToTop.hidden = window.scrollY < 400; }
+window.addEventListener('scroll',syncBackToTop,{passive:true});
+backToTop.addEventListener('click',()=>{
+  get('page-top').focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+});
+syncBackToTop();
 window.addEventListener('beforeunload', event=>{ if(currentSaved && !loadFailed && (activeError() || currentSaved.snapshot !== encodeActiveSnapshot(state))) {event.preventDefault();event.returnValue='';} });
 window.addEventListener('hashchange', loadFromLocation);
 loadFromLocation();
