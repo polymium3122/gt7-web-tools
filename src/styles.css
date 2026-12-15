@@ -206,3 +206,11 @@ a { color: #dce977; }
 
 .configuration-heading { margin-bottom: 2rem; padding: 1.5rem; border: 1px solid #353b3d; border-radius: 8px; }
 #configuration-name { overflow-wrap: anywhere; }
+
+/* Keep locked presets readable; the notice explains why their controls are disabled. */
+.preset-readonly-notice { margin: 1rem 0 0; padding: .8rem 1rem; border-left: 3px solid #dce977; background: #22292c; color: #e1e5db; font-size: .95rem; }
+#editor-fields.preset-readonly:disabled { opacity: 1; }
+#editor-fields.preset-readonly button:disabled { opacity: .85; }
+#editor-fields.preset-readonly select:disabled,
+#editor-fields.preset-readonly input[type="number"]:disabled { color: #dce977; -webkit-text-fill-color: #dce977; opacity: 1; }
+#editor-fields.preset-readonly input[type="range"]:disabled { opacity: .85; cursor: default; }

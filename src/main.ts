@@ -36,7 +36,7 @@ app.innerHTML = `
       <div class="section-heading"><h2 id="settings-title">Room Settings</h2><span id="configuration-status" class="section-note" role="status">Default configuration</span></div>
       <div id="load-error" class="load-error" hidden><p id="load-error-message" role="alert"></p><button id="open-defaults" type="button">Open Defaults</button></div>
       <p id="link-state" class="link-state" role="status"></p>
-      <div class="configuration-heading"><h2 id="configuration-name"></h2><p id="configuration-origin" class="field-hint"></p><div class="form-actions"><button id="save-configuration" type="button">Save Configuration</button><button id="duplicate-configuration" type="button">Duplicate</button><a href="./saved.html">Saved Room Configurations</a></div><p id="configuration-feedback" role="status"></p></div>
+      <div class="configuration-heading"><h2 id="configuration-name"></h2><p id="configuration-origin" class="field-hint"></p><p id="preset-readonly-notice" class="preset-readonly-notice" hidden>Preset settings are locked and read-only. Choose Duplicate to create an editable copy.</p><div class="form-actions"><button id="save-configuration" type="button">Save Configuration</button><button id="duplicate-configuration" type="button">Duplicate</button><a href="./saved.html">Saved Room Configurations</a></div><p id="configuration-feedback" role="status"></p></div>
       <form id="basic-form" novalidate>
         <fieldset id="editor-fields">
         <div id="general-fields"></div>
@@ -195,11 +195,13 @@ function updateStatus(): void {
   get<HTMLButtonElement>('copy-link').disabled = error !== null || loadFailed || copying;
   get<HTMLButtonElement>('copy-settings').disabled = error !== null || loadFailed || copying;
   get('configuration-name').textContent = `Name: ${configurationName}`;
-  get('configuration-origin').textContent = isPreset() ? `From preset: ${presetTitle}. Duplicate to edit your own copy.` : currentSaved ? 'Your room configuration' : linkedSnapshot ? 'Shared room configuration' : 'New room configuration';
+  get('configuration-origin').textContent = isPreset() ? `From preset: ${presetTitle}` : currentSaved ? 'Your room configuration' : linkedSnapshot ? 'Shared room configuration' : 'New room configuration';
   get<HTMLButtonElement>('save-configuration').hidden = isPreset();
   get('save-configuration').textContent = currentSaved ? 'Save Changes' : 'Save Configuration';
   get<HTMLButtonElement>('save-configuration').disabled = error !== null || loadFailed;
   get<HTMLButtonElement>('duplicate-configuration').disabled = error !== null || loadFailed;
+  get('preset-readonly-notice').hidden = !isPreset();
+  get('editor-fields').classList.toggle('preset-readonly',isPreset() && !loadFailed);
   get<HTMLFieldSetElement>('editor-fields').disabled = loadFailed || isPreset();
   get<HTMLButtonElement>('reset-room').disabled = loadFailed || isPreset();
   get('configuration-feedback').textContent = currentSaved && !error && currentSaved.snapshot !== encodeActiveSnapshot(state) ? 'Unsaved changes' : '';
