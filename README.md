@@ -16,6 +16,14 @@ The local catalog includes all 587 cars from the saved 14 December 2026 official
 
 PP retains two decimal places from the website snapshot. Year derives only from an explicit apostrophe year suffix in the car name; values through '26 are 2000–2026, later suffixes are 1927–1999, matching this frozen catalog (including the 1929 Barker Tourer). Cars without that suffix display --; years are not inferred from model numbers. Gr.N and Gr.X display --, and active groups use labels such as Gr. 3. Source values remain in the local catalog. No server or live catalog request is required. See `../documents/07-home-and-car-list.md` for scope and verification.
 
+## Saved setups
+
+The Settings page has a Saved Setups panel and a Save Setup action beside sharing. Save Current Setup opens a naming dialog (1–80 characters). Each saved item has Load, Rename, and Delete actions. Loading, deleting, and replacing an existing name require confirmation; Cancel/Escape leave it unchanged. Names are trimmed and normalized, and duplicate checks ignore case. Saving with an existing name offers an explicit replacement, keeping its ID. Rename does not alter its settings. Reset Room Settings leaves the library intact.
+
+Saves capture the active full-room configuration using the existing version 6 snapshot format. Inactive Shuffle method drafts and disabled values follow the same normalization as shared links. Invalid editor settings and unresolved legacy choices block saving. Loading a named setup uses the normal settings loader and updates the URL to that snapshot; it remains editable and shareable. Saving alone does not change the URL. Saves do not load automatically, so shared links, presets, and a plain Settings page retain their existing startup behavior. Draft autosave is separate and not implemented.
+
+The library uses localStorage schema version 1, under `gt7-lobby-companion:saved-setups:v1:<project-path>`. The browser origin and project path isolate it from other sites and sibling GitHub Pages projects. Saves remain on that browser/device and are removed by clearing site data; there is no account or synchronization. Reads are non-destructive. Unsupported/corrupt library data blocks writes with a message, and unavailable storage or quota failures do not silently fall back to defaults or report success. Snapshot validation occurs on Load, so an unsupported individual snapshot can still be renamed or deleted. Writes read the latest library and check the expected entry before rename, replacement, or deletion; storage events refresh other open tabs. See `../documents/09-saved-setups.md` for scope and verification.
+
 ## Development
 
 Requires Node 22.12+ and npm.

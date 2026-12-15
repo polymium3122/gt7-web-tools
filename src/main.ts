@@ -10,6 +10,7 @@ import { validateAdvanced } from './domain/advanced.ts';
 import { yearUpperLimits } from './domain/catalogs.ts';
 import { roomSettingsText as settingsText } from './sharing/room-text.ts';
 import { copyText } from './sharing/clipboard.ts';
+import { mountSavedSetups } from './ui/saved-setups.ts';
 
 const state = createRoomEditorState();
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -33,6 +34,7 @@ app.innerHTML = `
       <div class="section-heading"><h2 id="settings-title">Room Settings</h2><span id="configuration-status" class="section-note" role="status">Default configuration</span></div>
       <div id="load-error" class="load-error" hidden><p id="load-error-message" role="alert"></p><button id="open-defaults" type="button">Open Defaults</button></div>
       <p id="link-state" class="link-state" role="status"></p>
+      <div id="saved-setups-host"></div>
       <form id="basic-form" novalidate>
         <fieldset id="editor-fields">
         <div id="general-fields"></div>
@@ -60,14 +62,14 @@ app.innerHTML = `
         <p id="advanced-error" class="field-error" role="alert"></p>
         <div class="form-actions"><button id="reset-basic" type="button" class="secondary-button">Reset Basic Settings</button><p id="reset-status" class="field-hint" role="status"></p></div>
         <div id="room-following"></div>
-        <div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="copy-settings" type="button" class="secondary-button">Copy Settings</button><button id="reset-room" type="button" class="secondary-button">Reset Room Settings</button><p id="room-reset-status" class="field-hint" role="status"></p></div>
+        <div class="form-actions"><button id="copy-link" type="button" class="primary-button">Copy Share Link</button><button id="copy-settings" type="button" class="secondary-button">Copy Settings</button><button id="save-setup" type="button">Save Setup</button><button id="reset-room" type="button" class="secondary-button">Reset Room Settings</button><p id="room-reset-status" class="field-hint" role="status"></p></div>
         </fieldset>
       </form>
       <p id="share-status" class="field-hint" role="status"></p>
       <div id="share-output" class="share-output" hidden><label for="share-url">Share link</label><textarea id="share-url" readonly rows="4" spellcheck="false"></textarea><p class="field-hint">This link is a snapshot. Later edits won’t change what it opens.</p></div>
       <p id="text-status" class="field-hint" role="status"></p>
       <div id="text-output" class="share-output" hidden><label for="settings-text">Settings text</label><textarea id="settings-text" readonly rows="10" spellcheck="false"></textarea><p class="field-hint">Paste this text into a message to share the current settings.</p></div>
-      <p class="milestone-note">Copy a link or readable settings text to share your setup. Other edits stay in this page until you reload it.</p>
+      <p class="milestone-note">Save a named setup in this browser, or copy a link or readable settings text to share it. Unsaved edits stay in this page until you reload it.</p>
     </section>
     <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
       <h2 id="reset-title">Reset Basic Settings?</h2>
@@ -116,6 +118,18 @@ const roomEditor = mountRoom(get('general-fields'), get('room-following'), () =>
   get('room-reset-status').textContent = '';
   updateStatus();
 }, () => needsDrivingLineReview, () => needsPresetWeatherReview);
+
+const savedSetups = mountSavedSetups(get('saved-setups-host'),{
+  snapshot:() => {
+    if (loadFailed || activeError()) throw new Error('Resolve the settings errors before saving.');
+    return encodeActiveSnapshot(state);
+  },
+  load:(snapshot,name) => {
+    const url = new URL(location.href); url.hash = snapshot;
+    history.replaceState(null,'',url); loadFromLocation();
+    get('share-status').textContent = `Saved setup “${name}” loaded.`;
+  },
+});
 
 function modeLabel(): string {
   return state.method === 'advanced' ? 'Advanced' : state.method === 'theme' ? 'Theme' : 'Basic';
@@ -168,6 +182,7 @@ function updateStatus(): void {
   increase.disabled = state.method !== 'basic' || error !== null || state.basic.basePp >= basePp.max;
   get<HTMLButtonElement>('copy-link').disabled = error !== null || loadFailed || copying;
   get<HTMLButtonElement>('copy-settings').disabled = error !== null || loadFailed || copying;
+  savedSetups.sync(error === null && !loadFailed);
   const matchesLink = !error && linkedSnapshot === encodeActiveSnapshot(state);
   get('link-state').textContent = loadFailed ? '' : linkedSnapshot
     ? matchesLink ? 'These settings match the current link.' : 'Changes are not in the current link. Copy a new link to share them.'
@@ -266,6 +281,7 @@ function clearLink(): void {
 }
 
 function loadFromLocation(): void {
+  savedSetups.close();
   if (dialog.open) dialog.close('cancel');
   if (roomDialog.open) roomDialog.close('cancel');
   advancedEditor.close();
