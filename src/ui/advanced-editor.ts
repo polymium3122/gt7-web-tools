@@ -60,13 +60,21 @@ export function mountAdvanced(host: HTMLElement, read: () => Advanced, changed: 
   const labels: Record<MultiKey, string> = {carTypes:'Car Type',manufacturers:'Manufacturer',drivetrain:'Drivetrain',aspiration:'Aspiration'};
   function multi(key: MultiKey) {
     const box = card(), button = document.createElement('button'), title = document.createElement('span');
-    title.className = 'setting-label'; title.textContent = labels[key]; button.type = 'button'; button.className = 'multi-trigger';
+    title.className = 'setting-label'; title.textContent = labels[key]; button.type = 'button'; button.className = 'multi-trigger multi-selection-trigger';
     button.setAttribute('aria-haspopup','dialog');
+    const count = document.createElement('span'), preview = document.createElement('span');
+    count.className = 'multi-selection-count'; preview.className = 'multi-selection-preview';
+    button.append(count,preview);
     box.append(title, button);
     controls.push(() => {
       const selection = read()[key];
-      button.textContent = selection === 'all' ? 'All' : `${selection.length} selected`;
-      button.setAttribute('aria-label', `${labels[key]}: ${button.textContent}`);
+      const selectedIds = new Set<string>(selection === 'all' ? [] : selection);
+      const names = selection === 'all' ? '' : multiCatalogs[key].filter(item => selectedIds.has(item.id)).map(item => item.label).join(', ');
+      count.textContent = selection === 'all' ? 'All' : `${selection.length} selected`;
+      preview.textContent = names ? ` - ${names}` : '';
+      preview.hidden = !names;
+      button.setAttribute('aria-label', `${labels[key]}: ${count.textContent}${preview.textContent}`);
+      button.title = `${count.textContent}${preview.textContent}`;
     });
     button.addEventListener('click', () => {
       editing = key; const items = multiCatalogs[key]; const selection = read()[key];
