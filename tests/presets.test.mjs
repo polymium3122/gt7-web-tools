@@ -10,14 +10,14 @@ const files = readdirSync(folder).filter(name=>name.endsWith('.md')).sort();
 const presets = files.map(file=>parsePreset(readFileSync(new URL(file,folder),'utf8'),file.replace(/\.md$/,'')));
 const get = id => presets.find(preset=>preset.id===id);
 
-test('all seven supplied presets retain their titles, descriptions, and sample lists and produce complete valid room links', () => {
-  assert.equal(presets.length,7);
-  assert.equal(new Set(presets.map(preset=>preset.id)).size,7);
+test('all 22 supplied presets retain their titles, descriptions, and sample lists and produce complete valid room links', () => {
+  assert.equal(presets.length,22);
+  assert.equal(new Set(presets.map(preset=>preset.id)).size,22);
   for (const preset of presets) {
     const source = readFileSync(new URL(`${preset.id}.md`,folder),'utf8');
     assert.ok(source.includes(`# ${preset.title}`));
     assert.ok(preset.description.length>10);
-    assert.ok(preset.sampleCars.length>=3);
+    assert.ok(preset.sampleCars.length>=1);
     assert.ok(preset.sampleCars.every(name=>source.includes(`- ${name}`)));
     const url = new URL(presetSettingsUrl('https://example.com/project/presets.html?old=1#presets',preset));
     assert.equal(url.pathname,'/project/settings.html'); assert.equal(url.searchParams.get('preset'),preset.id); assert.equal(url.searchParams.has('old'),false);
@@ -78,4 +78,43 @@ test('preset import fails explicitly for unknown fields/options, repeated settin
   assert.throws(()=>parsePreset(text.replace('Manufacturer: All','Manufacturer: Missing Brand'),'bad'),/Unknown option/);
   assert.throws(()=>parsePreset(text.replace('PP Limit: 500','PP Limit: 440'),'bad'),/Minimum PP/);
   assert.throws(()=>parsePreset(text.replace('Random → Random','Random'),'bad'),/10 recognized/);
+});
+
+
+test('the 15 added presets preserve their PP bounds, circuits, laps, and car type filters', () => {
+  const cases = [
+    ['us-road-car-580-620',580,620,'60d74b',4,['road']],
+    ['uk-road-car-600-660',600,660,'ec1eb6',4,['road']],
+    ['hybird-road-car-420-470',420,470,'8d429d',5,['hybrid']],
+    ['ktm-one-make',600,700,'f3f7f9',5,['road']],
+    ['specials-610-660',610,660,'c2fd94',4,'all'],
+    ['mitsubishi-vs-subaru-road-car',520,550,'4bf61b',4,['road']],
+    ['fictional-old-f1-900-950',990,1000,'d60ebc',5,'all'],
+    ['mazda-roadster-touring-car-one-make',580,590,'6f7618',4,['professionally-tuned']],
+    ['wrc-570-620',570,620,'a93c4d',4,['wrc']],
+    ['concept-car-850-900',850,900,'c58e28',5,['vision-gt','concept']],
+    ['road-car-680-720',680,720,'d83aeb',5,['road']],
+    ['kei-car-370-420',370,420,'f18da2',7,['kei']],
+    ['group-a-road-car-500-550',500,550,'2066d9',4,['road']],
+    ['group-c',820,880,'c272b2',2,['le-mans']],
+    ['honda-civic-type-r-ek-touring-car-one-make',590,600,'6cdd45',5,['professionally-tuned']],
+  ];
+  for(const [id,min,max,track,laps,types] of cases) {
+    const {state}=get(id);
+    assert.deepEqual([state.advanced.minimumPp,state.advanced.ppLimit,state.room.track.trackId,state.room.track.laps,state.advanced.carTypes],[min,max,track,laps,types],id);
+  }
+  assert.equal(get('mitsubishi-vs-subaru-road-car').state.advanced.maximumCars,4);
+  assert.equal(get('group-c').state.advanced.category,'gr1');
+  assert.deepEqual(get('honda-civic-type-r-ek-touring-car-one-make').state.advanced.drivetrain,['ff']);
+  assert.equal(get('wrc-570-620').state.advanced.tireType,'default');
+  assert.equal(get('wrc-570-620').state.advanced.bop,false);
+  assert.equal(get('fictional-old-f1-900-950').state.room.race.slipstream,'weak');
+  assert.ok(get('road-car-680-720').state.advanced.manufacturers.includes(manufacturers.find(item=>item.label.trim()==='Tesla').id));
+});
+
+test('one-make samples and default-tire compound exports import without changing source meaning',()=>{
+  for(const id of ['ktm-one-make','mazda-roadster-touring-car-one-make','honda-civic-type-r-ek-touring-car-one-make']) assert.equal(get(id).sampleCars.length,1);
+  const text=readFileSync(new URL('wrc-570-620.md',folder),'utf8');
+  assert.equal(parsePreset(text,'wrc').state.advanced.tireCompound,'hard');
+  assert.throws(()=>parsePreset(text.replace('Tire Type: Default','Tire Type: Sports'),'bad'),/only not applicable with Default tires/);
 });

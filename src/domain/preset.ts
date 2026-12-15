@@ -6,7 +6,7 @@ import { weatherOptions } from './weather.ts';
 
 export type Preset = { id: string; title: string; description: string; sampleCars: string[]; state: RoomEditorState };
 function optionId(items: readonly Item[], text: string): string {
-  const item = items.find(item => item.label === text);
+  const item = items.find(item => item.label.trim() === text.trim());
   if (!item) throw new Error(`Unknown option: ${text}`);
   return item.id;
 }
@@ -38,6 +38,11 @@ export function parsePreset(markdown: string, id: string): Preset {
   for (const [key,label,items] of [
     ['category','Filter by Category',categories], ['tireType','Tire Type',tireTypes], ['tireCompound','Tire Compound',tireCompounds],
   ] as const) set(label,text => Object.assign(state.advanced,{[key]:optionId(items,text)}));
+  let compoundNotApplicable = false;
+  set('Tire Compound', text => {
+    compoundNotApplicable = text === 'Not applicable (Default tires)';
+    if (!compoundNotApplicable) Object.assign(state.advanced,{tireCompound:optionId(tireCompounds,text)});
+  });
   set('Maximum No. of Cars', text => { state.advanced.maximumCars = numeric(text); });
   for (const [key,label] of [['carTypes','Car Type'],['manufacturers','Manufacturer'],['drivetrain','Drivetrain'],['aspiration','Aspiration']] as const) {
     set(label,text => Object.assign(state.advanced,{[key]:selection(multiCatalogs[key],text)}));
@@ -73,6 +78,7 @@ export function parsePreset(markdown: string, id: string): Preset {
     if (seen.has(label)) throw new Error(`Duplicate preset setting: ${label}`);
     seen.add(label); setters.get(label)!(value);
   }
+  if (compoundNotApplicable && state.advanced.tireType !== 'default') throw new Error('Tire Compound is only not applicable with Default tires.');
   if (!seen.has('Car List Creation Method')) throw new Error(`Missing creation method: ${id}`);
   // Uses exactly the validation and serialization used by Copy Share Link.
   encodeRoomSnapshot(state);
