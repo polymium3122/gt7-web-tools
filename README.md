@@ -30,7 +30,11 @@ npm run build
 npm run preview
 ```
 
-Deploy the complete `dist/` directory to a static host such as GitHub Pages. The build supports hosting beneath a project subdirectory without routing rewrites. Use HTTP or HTTPS; opening the HTML directly with `file://` is unsupported.
+Every push to `main` runs tests, builds the site, and deploys `dist/` to GitHub Pages through [GitHub Actions](https://github.com/polymium3122/gt7-web-tools/actions/workflows/deploy-pages.yml). You can also run the workflow manually from the Actions tab.
+
+Live site: [GT7 Web Tools](https://polymium3122.github.io/gt7-web-tools/).
+
+To deploy a fork, select **Settings → Pages → Source → GitHub Actions**. The build supports hosting beneath a project subdirectory without routing rewrites. Use HTTP or HTTPS; opening the HTML directly with `file://` is unsupported.
 
 ## Contributing
 
