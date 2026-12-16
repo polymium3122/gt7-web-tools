@@ -14,6 +14,7 @@ app.innerHTML = `
   <footer><span>An unofficial community tool for Gran Turismo 7.</span><span>Presets</span></footer>
 `;
 const grid = document.querySelector<HTMLDivElement>('.preset-grid')!;
+const images = import.meta.glob<string>('./assets/presets/*.webp',{query:'?url',import:'default',eager:true});
 const files = import.meta.glob<string>('./data/presets/*.md',{query:'?raw',import:'default',eager:true});
 for (const [path,markdown] of Object.entries(files).sort(([a],[b])=>a.localeCompare(b))) {
   const id = path.split('/').at(-1)!.replace(/\.md$/,'');
@@ -29,5 +30,11 @@ for (const [path,markdown] of Object.entries(files).sort(([a],[b])=>a.localeComp
   sampleSection.append(samplesTitle,samples);
   const action = document.createElement('a'); action.className = 'preset-action'; action.textContent = 'Use preset →';
   action.href = presetSettingsUrl(location.href,preset); action.setAttribute('aria-label',`Use preset: ${preset.title}`);
+  const imageUrl = images[`./assets/presets/${id}.webp`];
+  if (imageUrl) {
+    const image = document.createElement('img'); image.className = 'preset-background';
+    image.src = imageUrl; image.alt = ''; image.loading = 'lazy'; image.decoding = 'async';
+    card.classList.add('preset-card-with-image'); card.append(image);
+  }
   card.append(title,description,sampleSection,action); grid.append(card);
 }
