@@ -1,7 +1,7 @@
-# Early Italian Sports Cars - PP 610-640
+# 1990–2010 Italian Sports Cars - PP 610-640
 
 ## Description
-Early italian sports cars at Autodrome Lago Maggiore
+1990–2010 Italian sports cars at Autodrome Lago Maggiore
 
 ## Sample Cars
 - 458 Italia '09
