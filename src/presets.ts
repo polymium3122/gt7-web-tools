@@ -4,10 +4,10 @@ import { parsePreset, presetSettingsUrl } from './domain/preset.ts';
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('Application root is missing');
 app.innerHTML = `
-  <header class="masthead"><span class="wordmark">GT7 <span>/</span> LOBBY COMPANION</span><span class="edition">PRESETS</span></header>
+  <header class="masthead"><span class="wordmark">GT7 <span>/</span> WEB TOOLS</span><span class="edition">PRESETS</span></header>
   <main id="presets" tabindex="-1">
     <nav class="page-back" aria-label="Page navigation"><a href="./">← Back to Home</a></nav>
-    <div class="intro"><p class="eyebrow">A STARTING POINT FOR YOUR NEXT RACE</p><h1>Presets</h1><p class="lede">Choose a setup to open it in Shuffle Race Settings, then make it your own.</p></div>
+    <div class="intro"><h1>Presets</h1><p class="lede">Choose a setup to open it in Shuffle Race Settings, then make it your own.</p></div>
     <p class="field-hint">Sample cars are examples. The game determines the actual car list.</p>
     <div class="preset-grid" aria-label="Race presets"></div>
   </main>

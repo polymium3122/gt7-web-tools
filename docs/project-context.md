@@ -4,7 +4,7 @@ This document holds implementation context for maintainers and coding agents. RE
 
 ## Architecture and navigation
 
-The app is a static TypeScript/Vite application with no UI framework, backend, account system, or runtime catalog fetch. The current UI calls itself GT7 Lobby Companion; the GitHub repository is gt7-web-tools. Package and browser-storage names retain their original identifiers.
+The app is a static TypeScript/Vite application with no UI framework, backend, account system, or runtime catalog fetch. The UI uses Gran Turismo 7 Web Tools as the Home heading and GT7 / WEB TOOLS in every page header; the GitHub repository is gt7-web-tools. Home cards have titles and descriptions without eyebrow taglines, and Car List and Presets have no eyebrow taglines. Package and browser-storage names retain their original identifiers.
 
 Five real HTML entry points support static hosts without routing rewrites:
 

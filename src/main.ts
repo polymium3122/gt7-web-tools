@@ -24,7 +24,7 @@ function options(items: readonly { id: string; label: string }[], selected: stri
 }
 
 app.innerHTML = `
-  <header id="page-top" class="masthead" tabindex="-1"><span class="wordmark">GT7 <span>/</span> LOBBY COMPANION</span><span class="edition">SHUFFLE RACE</span></header>
+  <header id="page-top" class="masthead" tabindex="-1"><span class="wordmark">GT7 <span>/</span> WEB TOOLS</span><span class="edition">SHUFFLE RACE</span></header>
   <main>
     <nav class="page-back" aria-label="Page navigation"><a href="./">← Back to Home</a></nav>
       <div class="configuration-heading"><h1 id="configuration-name"></h1><p id="configuration-origin" class="field-hint"></p><p id="preset-readonly-notice" class="preset-readonly-notice" hidden>Preset settings are locked and read-only. Choose Duplicate to create an editable copy.</p><div class="form-actions"><button id="save-configuration" type="button">Save Configuration</button><button id="duplicate-configuration" type="button">Duplicate</button><a href="./saved.html">Saved Room Configurations</a></div><p id="configuration-feedback" role="status"></p></div>

@@ -6,10 +6,10 @@ import { carColumns, nextCarSort, sortCars, type CarSort } from './domain/car-so
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('Application root is missing');
 app.innerHTML = `
-  <header class="masthead"><span class="wordmark">GT7 <span>/</span> LOBBY COMPANION</span><span class="edition">CAR LIST</span></header>
+  <header class="masthead"><span class="wordmark">GT7 <span>/</span> WEB TOOLS</span><span class="edition">CAR LIST</span></header>
   <main id="car-list" tabindex="-1">
     <nav class="page-back" aria-label="Page navigation"><a href="./">← Back to Home</a></nav>
-    <div class="intro"><p class="eyebrow">EXPLORE THE GARAGE</p><h1>Car List</h1><p class="lede">Choose a manufacturer or search the catalog by car name.</p></div>
+    <div class="intro"><h1>Car List</h1><p class="lede">Choose a manufacturer or search the catalog by car name.</p></div>
     <div class="car-search"><label for="car-search">Search car names</label><input id="car-search" type="search" autocomplete="off" placeholder="Search car names"></div>
     <div class="car-list-heading"><h2 id="car-list-title" tabindex="-1">Manufacturers</h2><a id="all-manufacturers" href="./cars.html" hidden>← All manufacturers</a></div>
     <p id="car-results" class="field-hint" role="status"></p>
