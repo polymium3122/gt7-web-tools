@@ -85,6 +85,12 @@ export function parsePreset(markdown: string, id: string): Preset {
   return {id,title,description,sampleCars,state};
 }
 
+/** Retain links to presets whose supplied filenames have changed. */
+export function findPresetById(presets: readonly Preset[], id: string): Preset | undefined {
+  const canonicalId = id === 'uk-road-car-600-660' ? 'uk-road-car-590-660' : id;
+  return presets.find(preset => preset.id === canonicalId);
+}
+
 export function presetSettingsUrl(pageUrl: string, preset: Preset): string {
   const url = new URL('./settings.html',pageUrl);
   url.searchParams.set('preset',preset.id);

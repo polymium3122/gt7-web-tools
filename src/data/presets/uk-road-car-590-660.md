@@ -1,4 +1,4 @@
-# British Sports Cars - PP 600-660
+# British Sports Cars - PP 590-660
 
 ## Description
 Modern British sport cars at Bathurst
@@ -8,6 +8,7 @@ Modern British sport cars at Bathurst
 - One-77 '11
 - Vantage '18
 - DB11 '16
+- F-Type R '14
 
 ## Settings
 
@@ -21,7 +22,7 @@ Filter by Category: No Limit
 Maximum No. of Cars: 16
 Car Type: Road Car
 Manufacturer: Aston Martin, Jaguar, McLaren
-Minimum PP: 600
+Minimum PP: 590
 PP Limit: 660
 Year (Lower Limit): 2000
 Year (Upper Limit): No Limit

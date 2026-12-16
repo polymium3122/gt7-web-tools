@@ -12,6 +12,7 @@ import { roomSettingsText as settingsText } from './sharing/room-text.ts';
 import { copyText } from './sharing/clipboard.ts';
 import { configurationStore, configurationUrl, suggestedCopyName, nameDialog } from './ui/configurations.ts';
 import { presets } from './domain/preset-catalog.ts';
+import { findPresetById } from './domain/preset.ts';
 import type { SavedSetup } from './storage/saved-setups.ts';
 
 const state = createRoomEditorState();
@@ -346,7 +347,7 @@ function loadFromLocation(preserveDirtyBaseline = false): void {
     const params = new URL(location.href).searchParams;
     let source = location.hash;
     if (params.has('preset')) {
-      const preset = presets.find(item=>item.id === params.get('preset'));
+      const preset = findPresetById(presets,params.get('preset')!);
       if (!preset) throw new Error('This preset could not be found.');
       presetTitle = preset.title; configurationName = preset.title;
       source = encodeActiveSnapshot(preset.state);

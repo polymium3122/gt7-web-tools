@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { parsePreset, presetSettingsUrl } from '../src/domain/preset.ts';
+import { parsePreset, presetSettingsUrl, findPresetById } from '../src/domain/preset.ts';
 import { decodeRoomSnapshot } from '../src/sharing/room-codec.ts';
 import { manufacturers } from '../src/domain/manufacturers.ts';
 
@@ -84,7 +84,7 @@ test('preset import fails explicitly for unknown fields/options, repeated settin
 test('the 15 added presets preserve their PP bounds, circuits, laps, and car type filters', () => {
   const cases = [
     ['us-road-car-580-620',580,620,'60d74b',4,['road']],
-    ['uk-road-car-600-660',600,660,'ec1eb6',4,['road']],
+    ['uk-road-car-590-660',590,660,'ec1eb6',4,['road']],
     ['hybird-road-car-420-470',420,470,'8d429d',5,['hybrid']],
     ['ktm-one-make',600,700,'f3f7f9',5,['road']],
     ['specials-610-660',610,660,'c2fd94',4,'all'],
@@ -117,4 +117,20 @@ test('one-make samples and default-tire compound exports import without changing
   const text=readFileSync(new URL('wrc-570-620.md',folder),'utf8');
   assert.equal(parsePreset(text,'wrc').state.advanced.tireCompound,'hard');
   assert.throws(()=>parsePreset(text.replace('Tire Type: Default','Tire Type: Sports'),'bad'),/only not applicable with Default tires/);
+});
+
+
+test('British preset includes the F-Type and retains old preset links after its rename',()=>{
+  const preset = get('uk-road-car-590-660');
+  assert.equal(preset.title,'British Sports Cars - PP 590-660');
+  assert.ok(preset.sampleCars.includes("F-Type R '14"));
+  assert.equal(findPresetById(presets,'uk-road-car-600-660'),preset);
+  assert.equal(findPresetById(presets,preset.id),preset);
+  assert.equal(findPresetById(presets,'group-c'),get('group-c'));
+  assert.equal(findPresetById(presets,'unknown'),undefined);
+  const url = new URL(presetSettingsUrl('https://example.com/project/presets.html',preset));
+  assert.equal(url.searchParams.get('preset'),'uk-road-car-590-660');
+  const restored = decodeRoomSnapshot(url.hash);
+  assert.equal(restored.shuffle.settings.minimumPp,590);
+  assert.equal(restored.shuffle.settings.ppLimit,660);
 });
