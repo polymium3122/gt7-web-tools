@@ -234,3 +234,6 @@ a { color: #dce977; }
 .button-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 
 .configuration-heading #configuration-name { font-size: 1.5rem; font-weight: 600; line-height: 1.5; letter-spacing: normal; }
+
+.selection-readonly .selection-list label { cursor: default; }
+.selection-readonly .selection-list input:disabled { opacity: 1; }

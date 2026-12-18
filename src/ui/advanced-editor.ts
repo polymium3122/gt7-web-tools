@@ -2,7 +2,7 @@ import { categories, tireTypes, tireCompounds, ppLimits, yearLowerLimits, yearUp
 import { multiCatalogs, normalizeSelection, type Advanced, type MultiKey, type Item } from '../domain/advanced.ts';
 import { sliderControls } from './slider-controls.ts';
 
-export function mountAdvanced(host: HTMLElement, read: () => Advanced, changed: () => void) {
+export function mountAdvanced(host: HTMLElement, read: () => Advanced, changed: () => void, isReadOnly: () => boolean = () => false) {
   const controls: (() => void)[] = [];
   function card(): HTMLDivElement {
     const box = document.createElement('div'); box.className = 'setting-card';
@@ -49,6 +49,10 @@ export function mountAdvanced(host: HTMLElement, read: () => Advanced, changed: 
   const search = dialog.querySelector<HTMLInputElement>('input')!;
   const searchLabel = dialog.querySelector<HTMLLabelElement>('label')!;
   const list = dialog.querySelector<HTMLDivElement>('.selection-list')!;
+  const hint = dialog.querySelector<HTMLParagraphElement>('#multi-hint')!;
+  const cancel = dialog.querySelector<HTMLButtonElement>('button[value=cancel]')!;
+  const ok = dialog.querySelector<HTMLButtonElement>('button[value=ok]')!;
+  let viewingReadOnly = false;
   let editing: MultiKey | null = null;
   let draft = new Set<string>();
   let checks: HTMLInputElement[] = [];
@@ -77,6 +81,11 @@ export function mountAdvanced(host: HTMLElement, read: () => Advanced, changed: 
       button.title = `${count.textContent}${preview.textContent}`;
     });
     button.addEventListener('click', () => {
+      viewingReadOnly = isReadOnly();
+      dialog.classList.toggle('selection-readonly', viewingReadOnly);
+      hint.textContent = viewingReadOnly ? 'These selections are read-only. Duplicate the configuration to make changes.' : 'If no options are selected, OK restores all options.';
+      cancel.textContent = viewingReadOnly ? 'Close' : 'Cancel';
+      ok.hidden = viewingReadOnly;
       editing = key; const items = multiCatalogs[key]; const selection = read()[key];
       draft = new Set(selection === 'all' ? items.map(item => item.id) : selection);
       dialog.querySelector('h2')!.textContent = labels[key];
@@ -84,7 +93,7 @@ export function mountAdvanced(host: HTMLElement, read: () => Advanced, changed: 
       list.replaceChildren(); checks = [];
       function checkbox(label: string, id: string): HTMLInputElement {
         const row = document.createElement('label'), input = document.createElement('input');
-        input.type = 'checkbox'; input.value = id; row.append(input, document.createTextNode(label)); list.append(row); return input;
+        input.type = 'checkbox'; input.value = id; input.disabled = viewingReadOnly; row.append(input, document.createTextNode(label)); list.append(row); return input;
       }
       for (const item of items) {
         const input = checkbox(item.label, item.id); input.checked = draft.has(item.id); checks.push(input);
@@ -109,7 +118,7 @@ export function mountAdvanced(host: HTMLElement, read: () => Advanced, changed: 
   bop.addEventListener('change', () => { read().bop = bop.value === 'on'; changed(); });
   controls.push(() => { bop.value = read().bop ? 'on' : 'off'; });
   dialog.addEventListener('close', () => {
-    if (dialog.returnValue === 'ok' && editing) {
+    if (dialog.returnValue === 'ok' && editing && !viewingReadOnly && !isReadOnly()) {
       Object.assign(read(), { [editing]: normalizeSelection([...draft], multiCatalogs[editing]) });
       sync(); changed();
     }

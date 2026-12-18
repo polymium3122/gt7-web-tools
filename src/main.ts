@@ -116,10 +116,11 @@ let needsDrivingLineReview = false;
 let needsPresetWeatherReview = false;
 let copying = false;
 let exportedText: string | null = null;
+const presetLockedControls = new Map<HTMLInputElement | HTMLSelectElement | HTMLButtonElement, boolean>();
 const advancedEditor = mountAdvanced(get('advanced-fields'), () => state.advanced, () => {
   get('reset-status').textContent = '';
   updateStatus();
-});
+}, () => isPreset());
 
 const roomEditor = mountRoom(get('general-fields'), get('room-following'), () => state.room, (group, key) => {
   if (group === 'driving' && key === 'drivingLine') needsDrivingLineReview = false;
@@ -213,7 +214,14 @@ function updateStatus(): void {
   get<HTMLButtonElement>('duplicate-configuration').disabled = error !== null || loadFailed;
   get('preset-readonly-notice').hidden = !isPreset();
   get('editor-fields').classList.toggle('preset-readonly',isPreset() && !loadFailed);
-  get<HTMLFieldSetElement>('editor-fields').disabled = loadFailed || isPreset();
+  get<HTMLFieldSetElement>('editor-fields').disabled = loadFailed;
+  if (isPreset()) {
+    get('editor-fields').querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>('input, select, button').forEach(control => {
+      if (control.classList.contains('multi-selection-trigger')) return;
+      if (!presetLockedControls.has(control)) presetLockedControls.set(control, control.disabled);
+      control.disabled = true;
+    });
+  }
   get<HTMLButtonElement>('reset-room').disabled = loadFailed || isPreset();
   get('configuration-feedback').textContent = hasUnsavedChanges() ? 'Unsaved changes' : '';
   const matchesLink = !error && linkedSnapshot === encodeActiveSnapshot(state);
@@ -326,6 +334,8 @@ function loadFromLocation(preserveDirtyBaseline = false): void {
   if (roomDialog.open) roomDialog.close('cancel');
   advancedEditor.close();
   roomEditor.close();
+  presetLockedControls.forEach((disabled, control) => { control.disabled = disabled; });
+  presetLockedControls.clear();
   clearTextOutput();
   get('load-error').hidden = true;
   get('share-output').hidden = true;
