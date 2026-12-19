@@ -22,7 +22,7 @@ export function roomSettingsText(state:RoomEditorState,shareUrl?:string):string 
   if(shareUrl) {
     try {
       const url=new URL(shareUrl), loaded=decodeRoomSnapshot(url.hash);
-      if((url.protocol === 'http:' || url.protocol === 'https:') && loaded && !loaded.needsDrivingLineReview && !loaded.needsPresetWeatherReview) {
+      if((url.protocol === 'http:' || url.protocol === 'https:') && loaded) {
         const restored=createRoomEditorState(); restored.room=loaded.room; restored.method=loaded.shuffle.method; restored.allocation=loaded.shuffle.allocation;
         if(loaded.shuffle.method === 'basic') restored.basic=loaded.shuffle.settings;
         else if(loaded.shuffle.method === 'theme') restored.theme=loaded.shuffle.settings;

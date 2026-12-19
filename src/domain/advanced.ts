@@ -31,26 +31,3 @@ export function validateAdvanced(value: Advanced, upperYears: readonly (number |
   if (typeof value.bop !== 'boolean') errors.push('Choose a valid BoP setting.');
   return errors;
 }
-
-// Explicit inclusion/exclusion IDs avoid encoding the whole manufacturer roster.
-export function packSelection(selection: Selection<string>, items: readonly Item[]): unknown {
-  if (selection === 'all' || selection.length === items.length) return 'all';
-  const include = items.filter(item => selection.includes(item.id)).map(item => item.id);
-  const exclude = items.filter(item => !selection.includes(item.id)).map(item => item.id);
-  const a = { include }, b = { exclude };
-  return encodeURIComponent(JSON.stringify(a)).length <= encodeURIComponent(JSON.stringify(b)).length ? a : b;
-}
-
-export function unpackSelection(value: unknown, items: readonly Item[]): Selection<string> {
-  if (value === 'all') return 'all';
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('Invalid selection format.');
-  const keys = Object.keys(value);
-  if (keys.length !== 1 || (keys[0] !== 'include' && keys[0] !== 'exclude')) throw new Error('Invalid selection format.');
-  const key = keys[0];
-  const ids: unknown = (value as Record<string, unknown>)[key];
-  if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length ||
-      ids.some(id => typeof id !== 'string' || !items.some(item => item.id === id))) throw new Error('Invalid selection IDs.');
-  const selected = items.filter(item => key === 'include' ? ids.includes(item.id) : !ids.includes(item.id)).map(item => item.id);
-  if (!selected.length) throw new Error('A shared selection cannot be empty.');
-  return normalizeSelection(selected, items);
-}

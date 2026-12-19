@@ -62,8 +62,7 @@ export function createSavedSetupStore(storage: () => StoragePort, key: string,
       const item = this.find(id); validSnapshot(item.snapshot); return item;
     },
     save(rawName: string, snapshot: string, replace?: SavedSetup): SavedSetup {
-      const name = nameValue(rawName), loaded = validSnapshot(snapshot);
-      if (loaded.needsDrivingLineReview || loaded.needsPresetWeatherReview) throw new Error('Review the settings before saving this setup.');
+      const name = nameValue(rawName); validSnapshot(snapshot);
       const setups = read(), existing = setups.find(item => sameName(item.name,name));
       if (replace) unchanged(setups.find(item => item.id === replace.id),replace);
       if (existing && existing.id !== replace?.id) throw new Error('A setup with this name already exists. Choose another name or confirm replacement.');

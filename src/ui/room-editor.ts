@@ -5,11 +5,11 @@ import type { SearchOption } from './option-search.ts';
 import { sliderControls } from './slider-controls.ts';
 import { createTrackSelectionDialog } from './track-selection.ts';
 
-export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>RoomState,changed:(group:RoomGroup,key:string)=>void,needsDrivingLineReview:()=>boolean=()=>false,needsPresetWeatherReview:()=>boolean=()=>false) {
+export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>RoomState,changed:(group:RoomGroup,key:string)=>void) {
   const updates:(()=>void)[]=[];
   const picker=createSingleSelectionDialog();
   const trackPicker=createTrackSelectionDialog();
-  function choiceButton(id:string,title:string,options:readonly SearchOption[],selected:()=>string,commit:(id:string)=>void,disabled:()=>boolean,needsChoice:()=>boolean=()=>false):HTMLButtonElement {
+  function choiceButton(id:string,title:string,options:readonly SearchOption[],selected:()=>string,commit:(id:string)=>void,disabled:()=>boolean):HTMLButtonElement {
     const button=document.createElement('button');button.id=id;button.type='button';button.className='multi-trigger single-choice-trigger';
     button.setAttribute('aria-haspopup','dialog');
     button.addEventListener('click',()=>{
@@ -19,10 +19,10 @@ export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>Roo
         return;
       }
       picker.open({title,searchLabel:title === 'Track' ? 'Search tracks' : 'Search weather',options,
-        selected:needsChoice() ? null : selected(),commit:value=>{commit(value);sync();}});
+        selected:selected(),commit:value=>{commit(value);sync();}});
     });
     updates.push(()=>{
-      const value=needsChoice() ? 'Choose an option' : options.find(option=>option.id===selected())?.label ?? 'Choose an option';
+      const value=options.find(option=>option.id===selected())?.label ?? 'Choose an option';
       button.textContent=value;button.setAttribute('aria-label',`${title}: ${value}`);button.disabled=disabled();
     });
     return button;
@@ -42,28 +42,17 @@ export function mountRoom(general:HTMLElement,following:HTMLElement,read:()=>Roo
       const values=()=>read()[group] as Record<string,string|number>;
       const disabled=()=>group === 'weather' && (key === 'preset' && weatherDisabled(read()).preset || key === 'equalConditions' && weatherDisabled(read()).equalConditions || key === 'timeSpeed' && weatherDisabled(read()).timeSpeed);
       if(field.kind === 'select') {
-        const drivingReview=group === 'driving' && key === 'drivingLine';
         const presetReview=group === 'weather' && key === 'preset';
-        const needsChoice=()=>drivingReview && needsDrivingLineReview() || presetReview && needsPresetWeatherReview() && read().weather.method === 'preset';
         const searchable=group === 'track' && key === 'trackId' || presetReview;
         let control:HTMLButtonElement|HTMLSelectElement;
         if(searchable) {
-          control=choiceButton(id,field.label,field.options,()=>String(values()[key]),value=>{values()[key]=value;changed(group,key);},disabled,needsChoice);
+          control=choiceButton(id,field.label,field.options,()=>String(values()[key]),value=>{values()[key]=value;changed(group,key);},disabled);
         } else {
           const select=document.createElement('select');select.id=id;
           for(const option of field.options) select.add(new Option(option.label,option.id));
-          if(drivingReview) {
-            const placeholder=new Option('Choose an option','');placeholder.disabled=true;placeholder.hidden=true;select.add(placeholder);
-          }
           select.addEventListener('change',()=>{values()[key]=select.value;changed(group,key);sync();});
-          updates.push(()=>{select.value=needsChoice() ? '' : String(values()[key]);select.disabled=disabled();});
+          updates.push(()=>{select.value=String(values()[key]);select.disabled=disabled();});
           control=select;
-        }
-        if(drivingReview || presetReview) {
-          const note=document.createElement('p');note.className='field-hint';note.id=drivingReview ? 'driving-line-review' : 'preset-weather-review';
-          note.textContent=drivingReview ? 'This older link uses Off/On. Choose No Limit or Prohibited before sharing.' : 'Random is no longer a preset. Choose a preset weather option or switch to Custom Weather before sharing.';
-          control.setAttribute('aria-describedby',note.id);card.append(note);
-          updates.push(()=>{note.hidden=!needsChoice();control.setAttribute('aria-invalid',String(needsChoice()));});
         }
         updates.push(()=>{card.classList.toggle('inactive-setting',disabled());});
         card.append(control);

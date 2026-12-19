@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRoomEditorState, encodeRoomSnapshot, decodeRoomSnapshot, createRoomShareUrl } from '../src/sharing/room-codec.ts';
-import { encodeActiveSnapshot, CATALOG } from '../src/sharing/codec.ts';
 import { createRoomDefaults, effectiveRoom, roomFields, roomGroups } from '../src/domain/room.ts';
 import { roomSettingsText } from '../src/sharing/room-text.ts';
 import { tracks } from '../src/domain/tracks.ts';
@@ -9,9 +8,11 @@ import { inflateSync } from 'node:zlib';
 import { expandRoomV1 } from '../src/sharing/room-v1.ts';
 import { weatherOptions } from '../src/domain/weather.ts';
 
-const fragment=value=>'#settings='+encodeURIComponent(JSON.stringify(value));
-// Expand current output to the historical v6 envelope for legacy-reader fixtures below.
-const wire=state=>({...expandRoomV1(JSON.parse(inflateSync(Buffer.from(encodeRoomSnapshot(state).slice('#settings=v1.'.length),'base64url')).toString('utf8'))),v:6});
+import { encodeCompressedJson } from '../src/sharing/compressed-json.ts';
+import { compactRoomV1 } from '../src/sharing/room-v1.ts';
+const fragment=value=>'#settings=v1.'+encodeCompressedJson(compactRoomV1(value));
+// Inspect the expanded compressed-v1 envelope for schema validation below.
+const wire=state=>expandRoomV1(JSON.parse(inflateSync(Buffer.from(encodeRoomSnapshot(state).slice('#settings=v1.'.length),'base64url')).toString('utf8')));
 
 test('Random defaults in all custom slots but cannot be selected as a preset', () => {
   const state=createRoomEditorState();
@@ -70,18 +71,6 @@ test('all supplied room choices and range boundaries survive the complete share 
   }
 });
 
-test('legacy version 1/2 links load Shuffle settings with new room defaults', () => {
-  const state=createRoomEditorState();state.basic.basePp=700;
-  for(const v of [1,2]) {
-    const legacy=JSON.parse(decodeURIComponent(encodeActiveSnapshot(state).slice(10)));legacy.v=v;
-    const loaded=decodeRoomSnapshot(fragment(legacy));assert.equal(loaded.scope,'shuffle');
-    assert.equal(loaded.shuffle.settings.basePp,700);assert.deepEqual(loaded.room,createRoomDefaults());
-    const legacyUrl='https://example.com/'+fragment(legacy);
-    assert.ok(roomSettingsText(state,legacyUrl).includes(`Share link: ${legacyUrl}`));
-    state.room.track.laps=4;assert.ok(!roomSettingsText(state,legacyUrl).includes('Share link:'));state.room.track.laps=3;
-  }
-});
-
 test('invalid nested/room values reject the entire snapshot without partial restoration', () => {
   const original=wire(createRoomEditorState());
   for(const patch of [{v:7},{catalog:'future'},{section:'other'},{extra:true},{shuffle:null},{room:null},{shuffle:{...original.shuffle,v:1}}]) {
@@ -110,76 +99,25 @@ test('readable room export is complete, ordered, uses units, and is independent 
 });
 
 
-test('corrected Driving Line Assistance uses No Limit/Prohibited in version 6', () => {
+test('current assistance and weather values stay explicit and unsupported old values reject',()=>{
   const state=createRoomEditorState();
-  assert.equal(state.room.driving.drivingLine,'no-limit');
-  for(const value of ['no-limit','prohibited']) {
-    state.room.driving.drivingLine=value;
-    const saved=wire(state);assert.equal(saved.v,6);
-    const loaded=decodeRoomSnapshot(fragment(saved));
-    assert.equal(loaded.room.driving.drivingLine,value);assert.equal(loaded.needsDrivingLineReview,false);
-    assert.ok(roomSettingsText(state).includes('Driving Line Assistance: '+(value === 'no-limit' ? 'No Limit' : 'Prohibited')));
+  for(const drivingLine of ['no-limit','prohibited']) {
+    state.room.driving.drivingLine=drivingLine;
+    assert.equal(decodeRoomSnapshot(encodeRoomSnapshot(state)).room.driving.drivingLine,drivingLine);
   }
-});
-
-test('version 3 preserves other settings and requires Driving Line review without guessing', () => {
-  const state=createRoomEditorState();state.room.track.laps=42;state.basic.basePp=700;
   for(const value of ['off','on']) {
-    const old=wire(state);old.v=3;old.room.driving.drivingLine=value;
-    const loaded=decodeRoomSnapshot(fragment(old));
-    assert.equal(loaded.needsDrivingLineReview,true);assert.equal(loaded.room.track.laps,42);
-    assert.equal(loaded.shuffle.settings.basePp,700);
-    assert.ok(!roomSettingsText(state,'https://example.com/'+fragment(old)).includes('Share link:'));
+    const invalid=wire(state);invalid.room.driving.drivingLine=value;
+    assert.throws(()=>decodeRoomSnapshot(fragment(invalid)));
   }
-  const invalid=wire(state);invalid.v=3;
+  const invalid=wire(state);invalid.room.weather.preset='random';
   assert.throws(()=>decodeRoomSnapshot(fragment(invalid)));
-  invalid.room.driving.drivingLine='unknown';assert.throws(()=>decodeRoomSnapshot(fragment(invalid)));
 });
 
-
-test('six-slot version 3/4 links keep choices and repeat the finish weather to reach ten', () => {
-  const state=createRoomEditorState();state.room.weather.method='custom';state.room.track.laps=42;
-  const sequence=['r08','s01','c01','r03','s15','s05'];
-  for(const v of [3,4]) {
-    const old=wire(state);old.v=v;old.room.customWeather=sequence;
-    if(v === 3) old.room.driving.drivingLine='off';
-    const loaded=decodeRoomSnapshot(fragment(old));
-    assert.equal(loaded.expandedCustomWeather,true);assert.equal(loaded.room.track.laps,42);
-    assert.deepEqual(loaded.room.customWeather,[...sequence,'s05','s05','s05','s05']);
-    assert.equal(loaded.needsDrivingLineReview,v === 3);
-    const restored=createRoomEditorState();restored.room=loaded.room;
-    const next=wire(restored);assert.equal(next.v,6);assert.equal(next.room.customWeather.length,10);
-  }
-});
-
-test('slot counts are strict per wire version and the tenth slot survives sharing and export', () => {
+test('custom weather requires exactly ten slots in compressed v1',()=>{
   const state=createRoomEditorState();state.room.weather.method='custom';state.room.customWeather[9]='r08';
-  const current=wire(state);assert.equal(current.room.customWeather.length,10);
-  assert.equal(decodeRoomSnapshot(fragment(current)).room.customWeather[9],'r08');
-  assert.ok(roomSettingsText(state).includes('R08: Thick Cloud with Torrential Rain'));
-  for(const v of [3,4,5,6]) for(const count of [0,5,6,9,10,11]) {
-    const sample=structuredClone(current);sample.v=v;sample.room.customWeather=Array(count).fill('s01');
-    if(v === 3) sample.room.driving.drivingLine='off';
-    if(count === (v >= 5 ? 10 : 6)) assert.ok(decodeRoomSnapshot(fragment(sample)));
-    else assert.throws(()=>decodeRoomSnapshot(fragment(sample)),`v${v} slots=${count}`);
+  assert.equal(decodeRoomSnapshot(encodeRoomSnapshot(state)).room.customWeather[9],'r08');
+  for(const count of [0,5,6,9,11]) {
+    const invalid=wire(state);invalid.room.customWeather=Array(count).fill('s01');
+    assert.throws(()=>decodeRoomSnapshot(fragment(invalid)));
   }
-});
-
-
-test('legacy Random presets preserve other settings and require a valid preset choice', () => {
-  const state=createRoomEditorState();state.room.track.laps=42;
-  for(const v of [3,4,5]) {
-    const old=wire(state);old.v=v;old.room.weather.preset='random';
-    if(v === 3) old.room.driving.drivingLine='off';
-    const loaded=decodeRoomSnapshot(fragment(old));
-    assert.equal(loaded.needsPresetWeatherReview,true);assert.equal(loaded.room.track.laps,42);
-    assert.ok(!roomSettingsText(state,'https://example.com/'+fragment(old)).includes('Share link:'));
-  }
-  const invalid=wire(state);invalid.room.weather.preset='random';assert.throws(()=>decodeRoomSnapshot(fragment(invalid)));
-});
-
-test('legacy explicit custom choices are preserved instead of replaced by new defaults', () => {
-  const state=createRoomEditorState();state.room.weather.method='custom';state.room.customWeather=Array(10).fill('s01');
-  const old=wire(state);old.v=5;
-  assert.deepEqual(decodeRoomSnapshot(fragment(old)).room.customWeather,Array(10).fill('s01'));
 });

@@ -13,7 +13,7 @@ Read [docs/project-context.md](docs/project-context.md) before changing settings
 ## Preserve these contracts
 
 - Keep static hosting and project-subdirectory URLs working. Vite uses a relative base and real HTML entry points.
-- Preserve old share-link readers, stable catalog IDs, and the frozen bitset mapping. A catalog membership or format change requires an explicit revision and compatibility handling.
+- Compressed #settings=v1.… is the only supported settings-link format. Earlier URI-encoded JSON links were deliberately retired before public release; do not restore their readers or migrations. Preserve stable catalog IDs, compressed-v1 links, and the frozen bitset mapping. Future catalog membership or format changes require an explicit revision and compatibility handling.
 - Preserve localStorage records and project-path isolation. Never silently clear corrupt/unsupported data or replace rejected links with apparently loaded defaults.
 - Keep presets read-only, personal copies independent, and saving explicit. Share links must not depend on local configuration IDs.
 - Preserve intentional in-game metadata quirks, especially the duplicate upper-year 2034 choice. Do not infer missing car metadata or shuffle allocation behavior.

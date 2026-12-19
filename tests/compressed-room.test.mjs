@@ -32,14 +32,15 @@ test('compressed v1 uses explicit abbreviated values, URL-safe text, and standar
   assert.equal(url.pathname, '/gt7/settings.html'); assert.equal(url.search, '?lang=en');
 });
 
-test('captured legacy JSON links retain their meaning, and sharing again creates shorter compressed v1 links', () => {
+test('earlier JSON links are rejected while current compressed links retain the supplied settings', () => {
   for (const { id, state, fragment } of fixtures) {
-    const before = decodeRoomSnapshot(fragment), after = decodeRoomSnapshot(encodeRoomSnapshot(state));
-    assert.deepEqual(after, before, id);
-    assert.deepEqual(before.room, effectiveRoom(state.room), id);
-    assert.deepEqual(before.shuffle.settings, state[state.method], id);
-    assert.ok(encodeRoomSnapshot(state).length < fragment.length, id);
-    assert.match(encodeRoomSnapshot(state), /^#settings=v1\./);
+    assert.throws(()=>decodeRoomSnapshot(fragment),/Unsupported settings link format/,id);
+    const loaded=decodeRoomSnapshot(encodeRoomSnapshot(state));
+    assert.deepEqual(loaded.room,effectiveRoom(state.room),id);
+    assert.deepEqual(loaded.shuffle.settings,state[state.method],id);
+  }
+  for(const v of [1,2,3,4,5,6]) {
+    assert.throws(()=>decodeRoomSnapshot('#settings='+encodeURIComponent(JSON.stringify({v}))),/Unsupported settings link format/);
   }
 });
 
@@ -92,13 +93,13 @@ test('compressed transport rejects corrupt, truncated, trailing, oversized, and 
   }
 });
 
-test('existing local saves retain old snapshots until explicitly saved using compressed v1', () => {
-  const old = fixtures[0], entry = {id: 'existing', name: 'Existing room', snapshot: old.fragment, updatedAt: '2026-12-19T00:00:00.000Z'};
-  let data = JSON.stringify({version: 1, setups: [entry]}); const original = data;
-  const store = createSavedSetupStore(() => ({getItem: () => data, setItem: (_, value) => {data = value;}}), 'test', () => 'copy', () => '2026-12-19T01:00:00.000Z');
-  assert.equal(store.load('existing').snapshot, old.fragment); assert.equal(data, original);
-  const renamed = store.rename(entry, 'Renamed room'); assert.equal(renamed.snapshot, old.fragment);
-  const saved = store.save(renamed.name, encodeRoomSnapshot(old.state), renamed);
-  assert.match(saved.snapshot, /^#settings=v1\./); assert.equal(saved.id, entry.id);
-  assert.deepEqual(decodeRoomSnapshot(saved.snapshot), decodeRoomSnapshot(old.fragment));
+test('unsupported JSON saves are left intact and cannot be opened or silently migrated', () => {
+  const old=fixtures[0],entry={id:'existing',name:'Existing room',snapshot:old.fragment,updatedAt:'2026-12-19T00:00:00.000Z'};
+  let data=JSON.stringify({version:1,setups:[entry]});const original=data;
+  const store=createSavedSetupStore(()=>({getItem:()=>data,setItem:(_,value)=>{data=value;}}),'test',()=> 'copy',()=> '2026-12-19T01:00:00.000Z');
+  assert.equal(store.read().length,1);assert.throws(()=>store.load(entry.id),/Unsupported settings link format/);assert.equal(data,original);
+  assert.throws(()=>store.save('New',old.fragment),/Unsupported settings link format/);assert.equal(data,original);
+  const renamed=store.rename(entry,'Renamed room');assert.equal(renamed.snapshot,old.fragment);
+  const saved=store.save('New compressed room',encodeRoomSnapshot(old.state));
+  assert.match(saved.snapshot,/^#settings=v1\./);assert.equal(store.load(saved.id).snapshot,saved.snapshot);
 });

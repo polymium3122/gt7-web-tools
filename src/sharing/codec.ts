@@ -3,7 +3,7 @@ import type { EditorState } from '../domain/types.ts';
 import { allocations, themes } from '../domain/catalogs.ts';
 import { yearUpperLimits } from '../domain/catalogs.ts';
 import { createDefaultState } from '../domain/defaults.ts';
-import { multiCatalogs, unpackSelection, validateAdvanced, type MultiKey } from '../domain/advanced.ts';
+import { multiCatalogs, validateAdvanced, type MultiKey } from '../domain/advanced.ts';
 
 import { CATALOG, selectionIds } from './selection-catalog.ts';
 import { encodeBitset, decodeBitset, assertCatalogMembership } from './bitset.ts';
@@ -11,10 +11,9 @@ import { encodeBitset, decodeBitset, assertCatalogMembership } from './bitset.ts
 // Application format and catalog revisions are independent of game updates.
 export { CATALOG } from './selection-catalog.ts';
 export const FORMAT_VERSION = 2;
-const MAX_FRAGMENT_LENGTH = 16 * 1024;
 
 export interface BasicSnapshot {
-  v: 1 | 2;
+  v: 2;
   catalog: typeof CATALOG;
   section: 'shuffle-race';
   method: 'basic';
@@ -52,11 +51,11 @@ function exactKeys(value: Record<string, unknown>, keys: string[]): boolean {
   return Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
 
-function validate(value: unknown): Snapshot {
+export function unpackShuffleSnapshot(value: unknown): Snapshot {
   if (!record(value) || !exactKeys(value, ['v', 'catalog', 'section', 'method', 'allocation', 'settings'])) {
     throw new Error('This settings link has an invalid format.');
   }
-  if (value.v !== 1 && value.v !== FORMAT_VERSION) throw new Error('This settings link uses an unsupported format version.');
+  if (value.v !== FORMAT_VERSION) throw new Error('This settings link uses an unsupported format version.');
   if (value.catalog !== CATALOG) throw new Error('This settings link uses an unsupported catalog revision.');
   if (value.section !== 'shuffle-race') throw new Error('This link is not for Shuffle Race Settings.');
   if (value.method === 'advanced') {
@@ -70,9 +69,7 @@ function validate(value: unknown): Snapshot {
     const settings = { ...defaults, ...value.settings } as EditorState['advanced'];
     for (const key of Object.keys(multiCatalogs) as MultiKey[]) {
       assertCatalogMembership(selectionIds[key], multiCatalogs[key]);
-      const selection = value.v === 1
-        ? unpackSelection(value.settings[key], multiCatalogs[key])
-        : decodeBitset(value.settings[key], selectionIds[key]);
+      const selection = decodeBitset(value.settings[key], selectionIds[key]);
       Object.assign(settings, { [key]: selection });
     }
     const errors = validateAdvanced(settings, yearUpperLimits);
@@ -110,48 +107,11 @@ function validate(value: unknown): Snapshot {
   };
 }
 
-export function encodeSnapshot(basic: EditorState['basic'], allocation: EditorState['allocation']): string {
-  const snapshot = validate({ v: FORMAT_VERSION, catalog: CATALOG, section: 'shuffle-race', method: 'basic', allocation, settings: basic });
-  return '#settings=' + encodeURIComponent(JSON.stringify(snapshot));
-}
-
-export function encodeActiveSnapshot(state: EditorState): string {
-  if (state.method === 'basic') return encodeSnapshot(state.basic, state.allocation);
-  if (state.method === 'advanced') {
-    const packed = { v: FORMAT_VERSION, catalog: CATALOG, section: 'shuffle-race', method: 'advanced',
-      allocation: state.allocation, settings: packAdvanced(state.advanced) };
-    validate(packed);
-    return '#settings=' + encodeURIComponent(JSON.stringify(packed));
-  }
-  const snapshot = validate({ v: FORMAT_VERSION, catalog: CATALOG, section: 'shuffle-race',
-    method: state.method, allocation: state.allocation, settings: state.theme });
-  return '#settings=' + encodeURIComponent(JSON.stringify(snapshot));
-}
-
-export function decodeSnapshot(fragment: string): Snapshot | null {
-  // Ordinary page anchors, including #settings, are not configuration snapshots.
-  if (!fragment.startsWith('#settings=')) return null;
-  if (fragment.length > MAX_FRAGMENT_LENGTH) throw new Error('This settings link is too large.');
-  let value: unknown;
-  try { value = JSON.parse(decodeURIComponent(fragment.slice('#settings='.length))); }
-  catch { throw new Error('This settings link is incomplete or malformed.'); }
-  return validate(value);
-}
-
-export function createActiveShareUrl(pageUrl: string, state: EditorState): string {
-  const url = new URL(pageUrl);
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    throw new Error('Open this page through an HTTP or HTTPS server to share settings.');
-  }
-  url.hash = encodeActiveSnapshot(state);
-  return url.href;
-}
-
-export function createShareUrl(pageUrl: string, basic: EditorState['basic'], allocation: EditorState['allocation']): string {
-  const url = new URL(pageUrl);
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    throw new Error('Open this page through an HTTP or HTTPS server to share settings.');
-  }
-  url.hash = encodeSnapshot(basic, allocation);
-  return url.href;
+/** Internal object schema used inside the compressed full-room envelope. */
+export function packShuffleSnapshot(state: EditorState): Record<string, unknown> {
+  const settings = state.method === 'advanced' ? packAdvanced(state.advanced)
+    : state.method === 'basic' ? state.basic : state.theme;
+  const packed = {v: FORMAT_VERSION, catalog: CATALOG, section: 'shuffle-race', method: state.method, allocation: state.allocation, settings};
+  const canonical = unpackShuffleSnapshot(packed);
+  return {...canonical, settings: canonical.method === 'advanced' ? packAdvanced(canonical.settings) : canonical.settings};
 }

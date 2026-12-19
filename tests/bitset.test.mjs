@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { encodeBitset, decodeBitset, assertCatalogMembership } from '../src/sharing/bitset.ts';
 import { CATALOG, selectionIds } from '../src/sharing/selection-catalog.ts';
-import { decodeSnapshot, encodeActiveSnapshot, createActiveShareUrl } from '../src/sharing/codec.ts';
+import { decodeSnapshot, encodeActiveSnapshot, createActiveShareUrl } from './helpers/shuffle.mjs';
 import { createDefaultState } from '../src/domain/defaults.ts';
 import { multiCatalogs } from '../src/domain/advanced.ts';
 import { settingsText } from '../src/sharing/text.ts';
 
-const fragment = value => '#settings=' + encodeURIComponent(JSON.stringify(value));
-const wire = state => JSON.parse(decodeURIComponent(encodeActiveSnapshot(state).slice(10)));
+import { fragment } from './helpers/shuffle.mjs';
+import { wire } from './helpers/shuffle.mjs';
 const draft = () => ({...createDefaultState(),method:'advanced'});
 
 test('catalog mapping is frozen and independent of UI ordering', () => {
@@ -69,25 +69,6 @@ test('all 63 valid drivetrain subsets have distinct version 2 representations', 
   }
 });
 
-test('version 1 Basic, Theme, and Advanced links restore and can be copied as version 2', () => {
-  for (const method of ['basic','theme','advanced']) {
-    const old = {v:1,catalog:CATALOG,section:'shuffle-race',method,allocation:'reflect',settings:{...createDefaultState()[method]}};
-    if (method === 'advanced') {
-      old.settings.carTypes = {include:['road','racing']};
-      old.settings.manufacturers = {exclude:[selectionIds.manufacturers[0]]};
-      old.settings.drivetrain = {include:['unspecified']};
-      old.settings.aspiration = 'all'; delete old.settings.tireCompound;
-    }
-    const oldLink = 'https://example.github.io/gt7/'+fragment(old);
-    const restored = decodeSnapshot(new URL(oldLink).hash);
-    assert.equal(restored.v,1);
-    const state = createDefaultState(); state.method = method; state.allocation = restored.allocation; state[method] = restored.settings;
-    const current = decodeSnapshot(encodeActiveSnapshot(state));
-    assert.equal(current.v,2); assert.deepEqual(current.settings,restored.settings);
-    assert.ok(settingsText(state,oldLink).includes(`Share link: ${oldLink}`));
-  }
-});
-
 test('wire versions cannot reinterpret each other and unknown catalogs are rejected', () => {
   const state = draft(), current = wire(state);
   assert.throws(() => decodeSnapshot(fragment({...current,v:1})));
@@ -100,14 +81,10 @@ test('wire versions cannot reinterpret each other and unknown catalogs are rejec
   }
 });
 
-test('half-manufacturer URL is shorter than legacy IDs and restores the identical selection', () => {
+test('half-manufacturer bitset remains fixed-width and restores through compressed v1', () => {
   const state = draft(); state.advanced.manufacturers = selectionIds.manufacturers.filter((_,i) => i%2 === 0);
+  assert.equal(wire(state).settings.manufacturers.length,20);
   const url = createActiveShareUrl('https://example.github.io/gt7/?lang=en',state);
-  const current = wire(state);
-  assert.equal(current.settings.manufacturers.length,20);
-  const old = {...current,v:1,settings:{...current.settings,carTypes:'all',manufacturers:{include:state.advanced.manufacturers},drivetrain:'all',aspiration:'all'}};
-  const oldUrl = 'https://example.github.io/gt7/?lang=en'+fragment(old);
-  assert.ok(url.length < oldUrl.length);
-  assert.deepEqual(decodeSnapshot(new URL(url).hash).settings,decodeSnapshot(new URL(oldUrl).hash).settings);
-  console.log(`Half-manufacturer URL: ${oldUrl.length} -> ${url.length} characters`);
+  assert.match(new URL(url).hash,/^#settings=v1\./);
+  assert.deepEqual(decodeSnapshot(new URL(url).hash).settings.manufacturers,state.advanced.manufacturers);
 });

@@ -72,10 +72,7 @@
           "random"
         ]
       },
-      "scope": "room",
-      "needsDrivingLineReview": false,
-      "needsPresetWeatherReview": false,
-      "expandedCustomWeather": false
+      "scope": "room"
     }
   },
   {
@@ -149,10 +146,7 @@
           "random"
         ]
       },
-      "scope": "room",
-      "needsDrivingLineReview": false,
-      "needsPresetWeatherReview": false,
-      "expandedCustomWeather": false
+      "scope": "room"
     }
   },
   {
@@ -278,10 +272,7 @@
           "random"
         ]
       },
-      "scope": "room",
-      "needsDrivingLineReview": false,
-      "needsPresetWeatherReview": false,
-      "expandedCustomWeather": false
+      "scope": "room"
     }
   },
   {
@@ -369,10 +360,7 @@
           "random"
         ]
       },
-      "scope": "room",
-      "needsDrivingLineReview": false,
-      "needsPresetWeatherReview": false,
-      "expandedCustomWeather": false
+      "scope": "room"
     }
   }
 ]

@@ -1,33 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDefaultState } from '../src/domain/defaults.ts';
-import { multiCatalogs, normalizeSelection, packSelection, unpackSelection, validateAdvanced } from '../src/domain/advanced.ts';
+import { multiCatalogs, normalizeSelection, validateAdvanced } from '../src/domain/advanced.ts';
 import { categories, tireTypes, tireCompounds, ppLimits, yearLowerLimits, yearUpperLimits } from '../src/domain/catalogs.ts';
-import { createActiveShareUrl, encodeActiveSnapshot, decodeSnapshot } from '../src/sharing/codec.ts';
+import { createActiveShareUrl, encodeActiveSnapshot, decodeSnapshot } from './helpers/shuffle.mjs';
 
 const state = () => ({ ...createDefaultState(), method: 'advanced' });
-const fragment = value => '#settings=' + encodeURIComponent(JSON.stringify(value));
-const wire = draft => JSON.parse(decodeURIComponent(encodeActiveSnapshot(draft).slice('#settings='.length)));
+import { fragment } from './helpers/shuffle.mjs';
+import { wire } from './helpers/shuffle.mjs';
 
-test('selection commits restore all when empty, preserve catalog order, and encode short complements', () => {
+test('selection commits restore all when empty and preserve catalog order', () => {
   for (const items of Object.values(multiCatalogs)) {
     assert.equal(normalizeSelection([], items), 'all');
     assert.equal(normalizeSelection(items.map(item => item.id), items), 'all');
     const selected = [items[2].id, items[0].id];
     assert.deepEqual(normalizeSelection(selected, items), [items[0].id, items[2].id]);
-    for (let count = 1; count < items.length; count++) {
-      const subset = items.slice(0, count).map(item => item.id);
-      assert.deepEqual(unpackSelection(packSelection(subset, items), items), subset);
-    }
-    assert.deepEqual(packSelection(items.slice(1).map(item => item.id), items), { exclude: [items[0].id] });
-  }
-});
 
-test('shared selections reject empty, duplicate, unknown, and ambiguous IDs', () => {
-  const items = multiCatalogs.drivetrain;
-  for (const bad of [[], null, {}, {include:[]}, {exclude:[]}, {include:['fr','fr']}, {include:['unknown']},
-    {include:['fr'],exclude:['ff']}, {exclude:items.map(item => item.id)}, {include:[1]}]) {
-    assert.throws(() => unpackSelection(bad, items));
   }
 });
 

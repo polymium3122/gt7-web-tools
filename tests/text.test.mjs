@@ -4,7 +4,6 @@ import { createDefaultState } from '../src/domain/defaults.ts';
 import { allocations, themes } from '../src/domain/catalogs.ts';
 import { manufacturers } from '../src/domain/manufacturers.ts';
 import { settingsText } from '../src/sharing/text.ts';
-import { createActiveShareUrl } from '../src/sharing/codec.ts';
 
 test('default Basic export is readable, complete, and ordered', () => {
   assert.equal(settingsText(createDefaultState()), [
@@ -51,21 +50,6 @@ test('Advanced defaults use All and No Limit, and inactive compound is never an 
   assert.ok(text.includes('BoP: Off')); assert.ok(!text.includes('Soft'));
   state.advanced.carTypes = ['road','racing','professionally-tuned','hypercar','vision-gt','concept','safety','kei','electric','hybrid','gt-award','gt300','gt500','le-mans','nurburgring-24h','wrc','pikes-peak','midship','pickup','gt-trophy'];
   assert.ok(settingsText(state).includes('Car Type: All\n'));
-});
-
-test('only matching HTTP/HTTPS snapshots are included; exporting does not mutate state', () => {
-  const state = createDefaultState();
-  const url = createActiveShareUrl('https://example.github.io/gt7/',state);
-  const before = structuredClone(state);
-  assert.ok(settingsText(state,url).endsWith(`\n\nShare link: ${url}`));
-  assert.deepEqual(state,before);
-  state.basic.basePp = 600;
-  for (const link of [url, 'https://example.com/#settings', 'https://example.com/#settings=%7B', 'file:///D:/index.html', 'bad-url']) {
-    assert.ok(!settingsText(state,link).includes('Share link:'));
-  }
-  state.method = 'advanced'; const advancedUrl = createActiveShareUrl('https://example.com/',state);
-  state.advanced.tireCompound = 'soft';
-  assert.ok(settingsText(state,advancedUrl).includes('Share link:'));
 });
 
 test('invalid active configurations cannot produce plausible exported settings', () => {

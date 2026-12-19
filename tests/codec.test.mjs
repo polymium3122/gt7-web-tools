@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CATALOG, createShareUrl, decodeSnapshot, encodeSnapshot, encodeActiveSnapshot, createActiveShareUrl } from '../src/sharing/codec.ts';
+import { CATALOG, createShareUrl, decodeSnapshot, encodeSnapshot, encodeActiveSnapshot, createActiveShareUrl } from './helpers/shuffle.mjs';
 import { createDefaultState } from '../src/domain/defaults.ts';
 import { basicCarTypes, ppRanges, allocations, themes } from '../src/domain/catalogs.ts';
 
 const defaults = createDefaultState();
-const fragment = value => '#settings=' + encodeURIComponent(JSON.stringify(value));
+import { fragment } from './helpers/shuffle.mjs';
 const payload = () => decodeSnapshot(encodeSnapshot(defaults.basic, defaults.allocation));
 
 test('Theme snapshots round trip every theme and allocation without inactive drafts', () => {
