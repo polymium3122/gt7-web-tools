@@ -3,28 +3,28 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { deflateSync, inflateSync, gzipSync } from 'node:zlib';
 import { createRoomEditorState, encodeRoomSnapshot, decodeRoomSnapshot, createRoomShareUrl } from '../src/sharing/room-codec.ts';
-import { ROOM_V7_KEYS } from '../src/sharing/room-v7.ts';
+import { ROOM_V1_KEYS } from '../src/sharing/room-v1.ts';
 import { encodeCompressedJson, decodeCompressedJson, MAX_SETTINGS_BYTES } from '../src/sharing/compressed-json.ts';
 import { effectiveRoom } from '../src/domain/room.ts';
 import { createSavedSetupStore } from '../src/storage/saved-setups.ts';
 
 const fixtures = JSON.parse(readFileSync(new URL('./fixtures/room-v6.json', import.meta.url), 'utf8'));
-const wrapBytes = bytes => '#settings=v7.' + Buffer.from(bytes).toString('base64url');
+const wrapBytes = bytes => '#settings=v1.' + Buffer.from(bytes).toString('base64url');
 const wrapValue = value => wrapBytes(deflateSync(JSON.stringify(value)));
-const raw = state => JSON.parse(inflateSync(Buffer.from(encodeRoomSnapshot(state).slice('#settings=v7.'.length), 'base64url')).toString('utf8'));
+const raw = state => JSON.parse(inflateSync(Buffer.from(encodeRoomSnapshot(state).slice('#settings=v1.'.length), 'base64url')).toString('utf8'));
 
-test('v7 uses explicit abbreviated values, URL-safe text, and standard zlib compression', () => {
+test('compressed v1 uses explicit abbreviated values, URL-safe text, and standard zlib compression', () => {
   const state = createRoomEditorState(); state.method = 'advanced';
   const fragment = encodeRoomSnapshot(state), value = raw(state);
-  assert.match(fragment, /^#settings=v7\.[A-Za-z0-9_-]+$/);
-  assert.equal(value.v, 7);
+  assert.match(fragment, /^#settings=v1\.[A-Za-z0-9_-]+$/);
+  assert.equal(value.v, 1);
   assert.equal(value.shf.opts.minPp, null); assert.equal(value.shf.opts.maxPp, null);
   assert.equal(value.shf.opts.minYr, null); assert.equal(value.shf.opts.maxYr, null);
   assert.equal(value.shf.opts.maxCars, 16); assert.equal(value.shf.opts.bop, false);
   assert.equal(value.room.gen.maxPeople, 16); assert.equal(value.room.gen.autoStart, 0);
   assert.equal(value.room.trk.laps, 3); assert.equal(value.room.wx.preset, 's01');
   assert.equal(value.room.race.visDmg, 'off'); assert.equal(value.room.aids.abs, 'no-limit');
-  assert.equal(new Set(Object.values(ROOM_V7_KEYS)).size, Object.keys(ROOM_V7_KEYS).length);
+  assert.equal(new Set(Object.values(ROOM_V1_KEYS)).size, Object.keys(ROOM_V1_KEYS).length);
   assert.deepEqual(decodeRoomSnapshot(fragment).room, effectiveRoom(state.room));
   // A different standards-compliant compressor/level is also readable.
   assert.deepEqual(decodeRoomSnapshot(wrapValue(value)), decodeRoomSnapshot(fragment));
@@ -32,26 +32,26 @@ test('v7 uses explicit abbreviated values, URL-safe text, and standard zlib comp
   assert.equal(url.pathname, '/gt7/settings.html'); assert.equal(url.search, '?lang=en');
 });
 
-test('captured pre-v7 links retain their meaning, and sharing again creates shorter v7 links', () => {
+test('captured legacy JSON links retain their meaning, and sharing again creates shorter compressed v1 links', () => {
   for (const { id, state, fragment } of fixtures) {
     const before = decodeRoomSnapshot(fragment), after = decodeRoomSnapshot(encodeRoomSnapshot(state));
     assert.deepEqual(after, before, id);
     assert.deepEqual(before.room, effectiveRoom(state.room), id);
     assert.deepEqual(before.shuffle.settings, state[state.method], id);
     assert.ok(encodeRoomSnapshot(state).length < fragment.length, id);
-    assert.match(encodeRoomSnapshot(state), /^#settings=v7\./);
+    assert.match(encodeRoomSnapshot(state), /^#settings=v1\./);
   }
 });
 
-test('a frozen v7 link remains readable independently of future encoder changes', () => {
-  for (const { fragment, expected } of JSON.parse(readFileSync(new URL('./fixtures/room-v7.json', import.meta.url), 'utf8'))) {
+test('a frozen compressed v1 link remains readable independently of future encoder changes', () => {
+  for (const { fragment, expected } of JSON.parse(readFileSync(new URL('./fixtures/room-compressed-v1.json', import.meta.url), 'utf8'))) {
     assert.deepEqual(decodeRoomSnapshot(fragment), expected);
   }
 });
 
-test('v7 rejects unknown versions, aliases, extra/missing fields, and invalid values atomically', () => {
+test('compressed v1 rejects unknown versions, aliases, extra/missing fields, and invalid values atomically', () => {
   const original = raw(createRoomEditorState());
-  for (const fragment of ['#settings=v8.abc', '#settings=v7.', '#settings=v7.abc=', '#settings=v7.%61', '#settings=v7.a']) assert.throws(() => decodeRoomSnapshot(fragment));
+  for (const fragment of ['#settings=v8.abc', '#settings=v1.', '#settings=v1.abc=', '#settings=v1.%61', '#settings=v1.a']) assert.throws(() => decodeRoomSnapshot(fragment));
   for (const change of [
     value => { value.v = 8; },
     value => { value.cat = 'future'; },
@@ -67,8 +67,8 @@ test('v7 rejects unknown versions, aliases, extra/missing fields, and invalid va
     assert.throws(() => decodeRoomSnapshot(wrapValue(value)));
   }
   // Unknown keys such as __proto__ must not be interpreted as vocabulary members.
-  assert.throws(() => decodeRoomSnapshot(wrapValue(JSON.parse('{"__proto__":{},"v":7}'))));
-  let deep = {v: 7}; for (let i = 0; i < 12; i++) deep = {room: deep};
+  assert.throws(() => decodeRoomSnapshot(wrapValue(JSON.parse('{"__proto__":{},"v":1}'))));
+  let deep = {v: 1}; for (let i = 0; i < 12; i++) deep = {room: deep};
   assert.throws(() => decodeRoomSnapshot(wrapValue(deep)), /structure/);
 });
 
@@ -80,7 +80,7 @@ test('compressed transport rejects corrupt, truncated, trailing, oversized, and 
     assert.throws(() => decodeRoomSnapshot(wrapBytes(sample)));
   }
   assert.throws(() => decodeRoomSnapshot(wrapBytes(deflateSync('x'.repeat(1024 * 1024)))), /too much data/);
-  assert.throws(() => decodeRoomSnapshot('#settings=v7.' + 'a'.repeat(MAX_SETTINGS_BYTES)), /too large/);
+  assert.throws(() => decodeRoomSnapshot('#settings=v1.' + 'a'.repeat(MAX_SETTINGS_BYTES)), /too large/);
   assert.throws(() => encodeCompressedJson('x'.repeat(MAX_SETTINGS_BYTES)), /too large/);
   const small = encodeCompressedJson({explicit: false, number: 0});
   assert.deepEqual(decodeCompressedJson(small), {explicit: false, number: 0});
@@ -92,13 +92,13 @@ test('compressed transport rejects corrupt, truncated, trailing, oversized, and 
   }
 });
 
-test('existing local saves retain old snapshots until explicitly saved using v7', () => {
+test('existing local saves retain old snapshots until explicitly saved using compressed v1', () => {
   const old = fixtures[0], entry = {id: 'existing', name: 'Existing room', snapshot: old.fragment, updatedAt: '2026-12-19T00:00:00.000Z'};
   let data = JSON.stringify({version: 1, setups: [entry]}); const original = data;
   const store = createSavedSetupStore(() => ({getItem: () => data, setItem: (_, value) => {data = value;}}), 'test', () => 'copy', () => '2026-12-19T01:00:00.000Z');
   assert.equal(store.load('existing').snapshot, old.fragment); assert.equal(data, original);
   const renamed = store.rename(entry, 'Renamed room'); assert.equal(renamed.snapshot, old.fragment);
   const saved = store.save(renamed.name, encodeRoomSnapshot(old.state), renamed);
-  assert.match(saved.snapshot, /^#settings=v7\./); assert.equal(saved.id, entry.id);
+  assert.match(saved.snapshot, /^#settings=v1\./); assert.equal(saved.id, entry.id);
   assert.deepEqual(decodeRoomSnapshot(saved.snapshot), decodeRoomSnapshot(old.fragment));
 });

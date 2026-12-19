@@ -1,5 +1,5 @@
 import { encodeCompressedJson, decodeCompressedJson } from './compressed-json.ts';
-import { compactRoomV7, expandRoomV7 } from './room-v7.ts';
+import { compactRoomV1, expandRoomV1 } from './room-v1.ts';
 import { createDefaultState } from '../domain/defaults.ts';
 import type { EditorState } from '../domain/types.ts';
 import { createRoomDefaults, validateRoom, roomFields, roomGroups, weatherDisabled, CUSTOM_WEATHER_SLOTS, type RoomState } from '../domain/room.ts';
@@ -58,8 +58,8 @@ function unpackRoom(raw:unknown, legacyDrivingLine:boolean, legacyWeatherSlots:b
 
 export function encodeRoomSnapshot(state:RoomEditorState):string {
   const shuffle=JSON.parse(decodeURIComponent(encodeActiveSnapshot(state).slice(prefix.length)));
-  const value = {v:7,catalog:CATALOG,section:'shuffle-race-room',shuffle,room:packRoom(state.room)};
-  return prefix+'v7.'+encodeCompressedJson(compactRoomV7(value));
+  const value = {v:1,catalog:CATALOG,section:'shuffle-race-room',shuffle,room:packRoom(state.room)};
+  return prefix+'v1.'+encodeCompressedJson(compactRoomV1(value));
 }
 
 export function decodeRoomSnapshot(fragment:string):LoadedRoom|null {
@@ -68,10 +68,10 @@ export function decodeRoomSnapshot(fragment:string):LoadedRoom|null {
   let value:unknown;
   const payload=fragment.slice(prefix.length);
   if (payload.startsWith('v')) {
-    if (!payload.startsWith('v7.')) throw new Error('This settings link uses an unsupported format version.');
-    value=expandRoomV7(decodeCompressedJson(payload.slice(3)));
-    if (!record(value) || value.v !== 7) throw new Error('Invalid compressed settings version.');
-    // v7 preserves v6 setting semantics. Only the transport and key vocabulary change.
+    if (!payload.startsWith('v1.')) throw new Error('This settings link uses an unsupported format version.');
+    value=expandRoomV1(decodeCompressedJson(payload.slice(3)));
+    if (!record(value) || value.v !== 1) throw new Error('Invalid compressed settings version.');
+    // Compressed v1 preserves legacy JSON v6 setting semantics. Only the transport and key vocabulary change.
     value={...value,v:6};
   } else {
     try {value=JSON.parse(decodeURIComponent(payload));}
