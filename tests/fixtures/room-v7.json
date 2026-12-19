@@ -1,0 +1,378 @@
+[
+  {
+    "fragment": "#settings=v7.eNqVUsFu2zAM_Zd3lgEnXVNM1-bQAQNWdAN2VmTaFiKLmiQnDQL_-0A7TbLedpL4-Eg-PumMA_STgjUFGl15qtb1elOt1tXqCxQyWWjkfmxbT1UylqrEPEimb6HPUr3-j2ooDFR6bqCxM9lZKBjvWXjJhGZuzbFk6V1OkTK0EKCETq8R-rGuFWJ8M6EjaAROg_GYJoVZmT6joyCHzPt1ikJqxyCTzfsrcfQEvdoomLHwz2JSga4nhZL289Bk7P6b6NvQ5vGrgYI3MUM_TArHd6FcN4iJMhWoj4tGrldQoD-j8c8chMNtC4XiBvrRbs1J1mkLpcAcLvibKaJIFhCH9Bl5UYUuuQZqOe782TFnSR_J7MVl7-ItOri8Hbrr4IFsv8SBAy3NhO35CIXWBZf7LXkR9iAuxMW73HMqdizXPkd5hI_AckpkyzOPKdMNNenF3SqiK99duKW7flF96Zc4dL9nP2YjWm-6vASTgnHN_AMsj6FQyoUozStU3g1OHDd5-BdokjvQZeAdXOynul3-BIyFt1J7D0_T9BckRfpE",
+    "expected": {
+      "shuffle": {
+        "v": 2,
+        "catalog": "gt7-2026-12-14",
+        "section": "shuffle-race",
+        "method": "basic",
+        "allocation": "random",
+        "settings": {
+          "carTypes": "all",
+          "basePp": 500,
+          "ppRange": "normal"
+        }
+      },
+      "room": {
+        "general": {
+          "raceType": "fun",
+          "participants": 16,
+          "autoStart": 0
+        },
+        "track": {
+          "trackId": "6e659a",
+          "laps": 3
+        },
+        "weather": {
+          "method": "preset",
+          "preset": "s01",
+          "equalConditions": "off",
+          "timeOfDay": "afternoon",
+          "timeSpeed": 1
+        },
+        "race": {
+          "startType": "grid",
+          "gridOrder": "random",
+          "boost": "weak",
+          "slipstream": "weak",
+          "visibleDamage": "off",
+          "mechanicalDamage": "none",
+          "grip": "low",
+          "finishDelay": 30
+        },
+        "penalty": {
+          "shortcut": "off",
+          "wall": "off",
+          "correctCourse": "off",
+          "carCollision": "off",
+          "pitLine": "off",
+          "ghosting": "off",
+          "wrongWay": "on",
+          "flags": "on"
+        },
+        "driving": {
+          "countersteering": "no-limit",
+          "asm": "no-limit",
+          "drivingLine": "no-limit",
+          "traction": "no-limit",
+          "abs": "no-limit",
+          "autoDrive": "no-limit"
+        },
+        "customWeather": [
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random"
+        ]
+      },
+      "scope": "room",
+      "needsDrivingLineReview": false,
+      "needsPresetWeatherReview": false,
+      "expandedCustomWeather": false
+    }
+  },
+  {
+    "fragment": "#settings=v7.eNqVUUFu2zAQ_MucKcB2WgflNT6kQIEWbYGeGXopEaa4KrmyExj6e7GSa7u59UTu7OzscHjGEfbRwDuBRSuPzWa12TbrTbP-AINKHha1G0NI1BTnqSnMvXa6AHvW6c1_TMOgJ-l4DwvpqFfApcTKKy7vZ2kepKr2QrDoYhUu0WOaDOb19oyWsh4q-vNtUFoYs8q712_EQyLY9dbAjcI_xBWBXU0GUg6zcnH-8FlNbGn78ZODQXJDhX2YDE6vSrnaHApVEpi_F4u6WsOAfo8uPXFWDocAA4k9fQ079wYLF4RKZs4X_LsTdaQP0BjsGXVxhbbEPcxy3IXwwly1fSJ30ChTHG7VMdZd314X9-S7pc6caRFTduITDELMsXY7SmrsQVMYluxqx0X8KFedk0vpWnguhbw88Vgq3VBXnuNtYojyJeZbu-0W1xe9wrn9NecxBxGSa-tSTAYu7udv9jxmoVKFqMxPaFLsoybuav8vsC_xSJeFd7D4d3Mv9R0wCu909h6epukPXTHygQ",
+    "expected": {
+      "shuffle": {
+        "v": 2,
+        "catalog": "gt7-2026-12-14",
+        "section": "shuffle-race",
+        "method": "theme",
+        "allocation": "random",
+        "settings": {
+          "theme": "historic"
+        }
+      },
+      "room": {
+        "general": {
+          "raceType": "fun",
+          "participants": 16,
+          "autoStart": 0
+        },
+        "track": {
+          "trackId": "6e659a",
+          "laps": 3
+        },
+        "weather": {
+          "method": "preset",
+          "preset": "s01",
+          "equalConditions": "off",
+          "timeOfDay": "afternoon",
+          "timeSpeed": 1
+        },
+        "race": {
+          "startType": "grid",
+          "gridOrder": "random",
+          "boost": "weak",
+          "slipstream": "weak",
+          "visibleDamage": "off",
+          "mechanicalDamage": "none",
+          "grip": "low",
+          "finishDelay": 30
+        },
+        "penalty": {
+          "shortcut": "off",
+          "wall": "off",
+          "correctCourse": "off",
+          "carCollision": "off",
+          "pitLine": "off",
+          "ghosting": "off",
+          "wrongWay": "on",
+          "flags": "on"
+        },
+        "driving": {
+          "countersteering": "no-limit",
+          "asm": "no-limit",
+          "drivingLine": "no-limit",
+          "traction": "no-limit",
+          "abs": "no-limit",
+          "autoDrive": "no-limit"
+        },
+        "customWeather": [
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random"
+        ]
+      },
+      "scope": "room",
+      "needsDrivingLineReview": false,
+      "needsPresetWeatherReview": false,
+      "expandedCustomWeather": false
+    }
+  },
+  {
+    "fragment": "#settings=v7.eNqVUsuO2zAM_BeebSCPbhbVNcGiBQp00RYoemRsyhYii6pEJxsE_veCtpuk2VN1kYYvDYe8wBHMcwEVChho5LlcLVabcrkqlx-ggEwVGMhtb62nMmFFZWLu1NNaMBfNXv1HNhTQkbRcgwGsjxgqqqEA9J41NGGox-ocJWv5CuXFeaEEBgKX3nVOtAa-bTFlMMtNAXKOlMHAi57ReRjx0_uzVLcLrxFM6L0fC90BF36lO88N1MkdSb9YK9kc_z7FJfpxjuqqyWLvldyeIxiLPtMwFDDKZS7QUNBLRZgzbB-mVl6Jo6epGeyFvwsmAbMYCpB00CxJWB0-q2gb2jx9RCjAY8xg1kMBpzcNucoaE2VSHvPDQF5o3_S7R7_loDFs7ci-o692h2cdhhVKgTnM9m8oykgb0LGZC-SJFTTJ6cjG625ie-as7hPhQUfvXbyho8u7rrl-3FHVTjhwoKmYRns-QQHWBZfbHXkltlYV4qRdbjlJ1cu1zgm9v4KKU6JKttynTDcrpk_ulhGdfHHh5m7aifVcL3Fofo56jEJYj02ewFAAunraSe6DUMpCj2uJufvXMO7N_OGdWaqHvH1-MPTCu3nnruZhGP4AfQMniw",
+    "expected": {
+      "shuffle": {
+        "v": 2,
+        "catalog": "gt7-2026-12-14",
+        "section": "shuffle-race",
+        "method": "advanced",
+        "allocation": "random",
+        "settings": {
+          "category": "no-limit",
+          "maximumCars": 16,
+          "carTypes": "all",
+          "manufacturers": [
+            "tnr125",
+            "tnr3",
+            "tnr153",
+            "tnr4",
+            "tnr57",
+            "tnr6",
+            "tnr158",
+            "tnr93",
+            "tnr147",
+            "tnr10",
+            "tnr65",
+            "tnr154",
+            "tnr110",
+            "tnr13",
+            "tnr33",
+            "tnr157",
+            "tnr15",
+            "tnr16",
+            "tnr135",
+            "tnr146",
+            "tnr112",
+            "tnr50",
+            "tnr21",
+            "tnr22",
+            "tnr51",
+            "tnr155",
+            "tnr161",
+            "tnr32",
+            "tnr162",
+            "tnr136",
+            "tnr151",
+            "tnr34",
+            "tnr36",
+            "tnr143",
+            "tnr119",
+            "tnr44",
+            "tnr69",
+            "tnr164",
+            "tnr134"
+          ],
+          "minimumPp": null,
+          "ppLimit": null,
+          "yearLower": null,
+          "yearUpper": null,
+          "drivetrain": "all",
+          "aspiration": "all",
+          "tireType": "default",
+          "tireCompound": "hard",
+          "bop": false
+        }
+      },
+      "room": {
+        "general": {
+          "raceType": "fun",
+          "participants": 16,
+          "autoStart": 0
+        },
+        "track": {
+          "trackId": "6e659a",
+          "laps": 3
+        },
+        "weather": {
+          "method": "preset",
+          "preset": "s01",
+          "equalConditions": "off",
+          "timeOfDay": "afternoon",
+          "timeSpeed": 1
+        },
+        "race": {
+          "startType": "grid",
+          "gridOrder": "random",
+          "boost": "weak",
+          "slipstream": "weak",
+          "visibleDamage": "off",
+          "mechanicalDamage": "none",
+          "grip": "low",
+          "finishDelay": 30
+        },
+        "penalty": {
+          "shortcut": "off",
+          "wall": "off",
+          "correctCourse": "off",
+          "carCollision": "off",
+          "pitLine": "off",
+          "ghosting": "off",
+          "wrongWay": "on",
+          "flags": "on"
+        },
+        "driving": {
+          "countersteering": "no-limit",
+          "asm": "no-limit",
+          "drivingLine": "no-limit",
+          "traction": "no-limit",
+          "abs": "no-limit",
+          "autoDrive": "no-limit"
+        },
+        "customWeather": [
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random"
+        ]
+      },
+      "scope": "room",
+      "needsDrivingLineReview": false,
+      "needsPresetWeatherReview": false,
+      "expandedCustomWeather": false
+    }
+  },
+  {
+    "fragment": "#settings=v7.eNqtUk1v2zAM_S88y4CTNumqa4NiAzas2AYUw7ADI9O2EFkyJDofCPzfB8pum2anAfPF4sd7JB95hj3oOwUGGTQ0fFcsy-W6WCyLxS0oSGRAQ2qHunZURDRUxBA6ibQ16LOgl_-ABgUdcRsq0IDVHr2hChSgc0FSI_oqs4eek9Ab5EfrmCJo8KFwtrMsHHh8wJhAL9YK-NRTAg1luSjLHNxl-_Hv70bC1j_1oFerMvPIe12W2f8zgvaDcznwZlTR7kkIBY6pf3myjfTj1Eso9SFymn0PoZOcjio7yDDb0IPmONA4Ksjy6TM05OUnoswc9eCn0Z4o9I6m4XDg8J0xMujVqIDjTlAc0ew-iYj0Yb26vwcFDvsE-nZUcDhKyqvMZkicNWXb0dd6gyeBYXSnLyF665s59A2ZQN9Ii7IofYY01YUaXaJishQ00VaXq9qGkCTrQLiTnTsrw0dCBwr2Nm26BjSEPBuZdjKdbdqZ7CK7tt6mdkNOelyXo4J-Uim1IbIZLsoc0DmhrWtQYEKMZPghDDHRSzGD8aPlF6u3_Nl6eoU07buuDzH45jlLk9Nrh02ak0cFaKvpHMPgmWJiur5ITN17Rz6aueSFm80VbpuuHAOHzXxwr-5RzWt8PoL-9ab9f378Hsc_CIpI5g",
+    "expected": {
+      "shuffle": {
+        "v": 2,
+        "catalog": "gt7-2026-12-14",
+        "section": "shuffle-race",
+        "method": "advanced",
+        "allocation": "random",
+        "settings": {
+          "category": "no-limit",
+          "maximumCars": 16,
+          "carTypes": [
+            "electric"
+          ],
+          "manufacturers": "all",
+          "minimumPp": 550,
+          "ppLimit": 600,
+          "yearLower": null,
+          "yearUpper": null,
+          "drivetrain": "all",
+          "aspiration": "all",
+          "tireType": "sports",
+          "tireCompound": "medium",
+          "bop": true
+        }
+      },
+      "room": {
+        "general": {
+          "raceType": "fun",
+          "participants": 16,
+          "autoStart": 5
+        },
+        "track": {
+          "trackId": "e86599",
+          "laps": 4
+        },
+        "weather": {
+          "method": "custom",
+          "preset": "s01",
+          "equalConditions": "off",
+          "timeOfDay": "earlyMorning",
+          "timeSpeed": 3
+        },
+        "race": {
+          "startType": "false-start",
+          "gridOrder": "random",
+          "boost": "weak",
+          "slipstream": "real",
+          "visibleDamage": "on",
+          "mechanicalDamage": "light",
+          "grip": "real",
+          "finishDelay": 60
+        },
+        "penalty": {
+          "shortcut": "weak",
+          "wall": "off",
+          "correctCourse": "on",
+          "carCollision": "on",
+          "pitLine": "off",
+          "ghosting": "weak",
+          "wrongWay": "on",
+          "flags": "off"
+        },
+        "driving": {
+          "countersteering": "no-limit",
+          "asm": "no-limit",
+          "drivingLine": "no-limit",
+          "traction": "no-limit",
+          "abs": "no-limit",
+          "autoDrive": "no-limit"
+        },
+        "customWeather": [
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random"
+        ]
+      },
+      "scope": "room",
+      "needsDrivingLineReview": false,
+      "needsPresetWeatherReview": false,
+      "expandedCustomWeather": false
+    }
+  }
+]

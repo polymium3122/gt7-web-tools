@@ -1,0 +1,400 @@
+[
+  {
+    "id": "default",
+    "state": {
+      "method": "basic",
+      "allocation": "random",
+      "basic": {
+        "carTypes": "all",
+        "basePp": 500,
+        "ppRange": "normal"
+      },
+      "theme": {
+        "theme": "historic"
+      },
+      "advanced": {
+        "category": "no-limit",
+        "maximumCars": 16,
+        "carTypes": "all",
+        "manufacturers": "all",
+        "minimumPp": null,
+        "ppLimit": null,
+        "yearLower": null,
+        "yearUpper": null,
+        "drivetrain": "all",
+        "aspiration": "all",
+        "tireType": "default",
+        "tireCompound": "hard",
+        "bop": false
+      },
+      "room": {
+        "general": {
+          "raceType": "fun",
+          "participants": 16,
+          "autoStart": 0
+        },
+        "track": {
+          "trackId": "6e659a",
+          "laps": 3
+        },
+        "weather": {
+          "method": "preset",
+          "preset": "s01",
+          "equalConditions": "off",
+          "timeOfDay": "afternoon",
+          "timeSpeed": 1
+        },
+        "race": {
+          "startType": "grid",
+          "gridOrder": "random",
+          "boost": "weak",
+          "slipstream": "weak",
+          "visibleDamage": "off",
+          "mechanicalDamage": "none",
+          "grip": "low",
+          "finishDelay": 30
+        },
+        "penalty": {
+          "shortcut": "off",
+          "wall": "off",
+          "correctCourse": "off",
+          "carCollision": "off",
+          "pitLine": "off",
+          "ghosting": "off",
+          "wrongWay": "on",
+          "flags": "on"
+        },
+        "driving": {
+          "countersteering": "no-limit",
+          "asm": "no-limit",
+          "drivingLine": "no-limit",
+          "traction": "no-limit",
+          "abs": "no-limit",
+          "autoDrive": "no-limit"
+        },
+        "customWeather": [
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random"
+        ]
+      }
+    },
+    "fragment": "#settings=%7B%22v%22%3A6%2C%22catalog%22%3A%22gt7-2026-12-14%22%2C%22section%22%3A%22shuffle-race-room%22%2C%22shuffle%22%3A%7B%22v%22%3A2%2C%22catalog%22%3A%22gt7-2026-12-14%22%2C%22section%22%3A%22shuffle-race%22%2C%22method%22%3A%22basic%22%2C%22allocation%22%3A%22random%22%2C%22settings%22%3A%7B%22carTypes%22%3A%22all%22%2C%22basePp%22%3A500%2C%22ppRange%22%3A%22normal%22%7D%7D%2C%22room%22%3A%7B%22general%22%3A%7B%22raceType%22%3A%22fun%22%2C%22participants%22%3A16%2C%22autoStart%22%3A0%7D%2C%22track%22%3A%7B%22trackId%22%3A%226e659a%22%2C%22laps%22%3A3%7D%2C%22weather%22%3A%7B%22method%22%3A%22preset%22%2C%22preset%22%3A%22s01%22%2C%22equalConditions%22%3A%22off%22%2C%22timeOfDay%22%3A%22afternoon%22%2C%22timeSpeed%22%3A1%7D%2C%22race%22%3A%7B%22startType%22%3A%22grid%22%2C%22gridOrder%22%3A%22random%22%2C%22boost%22%3A%22weak%22%2C%22slipstream%22%3A%22weak%22%2C%22visibleDamage%22%3A%22off%22%2C%22mechanicalDamage%22%3A%22none%22%2C%22grip%22%3A%22low%22%2C%22finishDelay%22%3A30%7D%2C%22penalty%22%3A%7B%22shortcut%22%3A%22off%22%2C%22wall%22%3A%22off%22%2C%22correctCourse%22%3A%22off%22%2C%22carCollision%22%3A%22off%22%2C%22pitLine%22%3A%22off%22%2C%22ghosting%22%3A%22off%22%2C%22wrongWay%22%3A%22on%22%2C%22flags%22%3A%22on%22%7D%2C%22driving%22%3A%7B%22countersteering%22%3A%22no-limit%22%2C%22asm%22%3A%22no-limit%22%2C%22drivingLine%22%3A%22no-limit%22%2C%22traction%22%3A%22no-limit%22%2C%22abs%22%3A%22no-limit%22%2C%22autoDrive%22%3A%22no-limit%22%7D%7D%7D"
+  },
+  {
+    "id": "theme",
+    "state": {
+      "method": "theme",
+      "allocation": "random",
+      "basic": {
+        "carTypes": "all",
+        "basePp": 500,
+        "ppRange": "normal"
+      },
+      "theme": {
+        "theme": "historic"
+      },
+      "advanced": {
+        "category": "no-limit",
+        "maximumCars": 16,
+        "carTypes": "all",
+        "manufacturers": "all",
+        "minimumPp": null,
+        "ppLimit": null,
+        "yearLower": null,
+        "yearUpper": null,
+        "drivetrain": "all",
+        "aspiration": "all",
+        "tireType": "default",
+        "tireCompound": "hard",
+        "bop": false
+      },
+      "room": {
+        "general": {
+          "raceType": "fun",
+          "participants": 16,
+          "autoStart": 0
+        },
+        "track": {
+          "trackId": "6e659a",
+          "laps": 3
+        },
+        "weather": {
+          "method": "preset",
+          "preset": "s01",
+          "equalConditions": "off",
+          "timeOfDay": "afternoon",
+          "timeSpeed": 1
+        },
+        "race": {
+          "startType": "grid",
+          "gridOrder": "random",
+          "boost": "weak",
+          "slipstream": "weak",
+          "visibleDamage": "off",
+          "mechanicalDamage": "none",
+          "grip": "low",
+          "finishDelay": 30
+        },
+        "penalty": {
+          "shortcut": "off",
+          "wall": "off",
+          "correctCourse": "off",
+          "carCollision": "off",
+          "pitLine": "off",
+          "ghosting": "off",
+          "wrongWay": "on",
+          "flags": "on"
+        },
+        "driving": {
+          "countersteering": "no-limit",
+          "asm": "no-limit",
+          "drivingLine": "no-limit",
+          "traction": "no-limit",
+          "abs": "no-limit",
+          "autoDrive": "no-limit"
+        },
+        "customWeather": [
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random"
+        ]
+      }
+    },
+    "fragment": "#settings=%7B%22v%22%3A6%2C%22catalog%22%3A%22gt7-2026-12-14%22%2C%22section%22%3A%22shuffle-race-room%22%2C%22shuffle%22%3A%7B%22v%22%3A2%2C%22catalog%22%3A%22gt7-2026-12-14%22%2C%22section%22%3A%22shuffle-race%22%2C%22method%22%3A%22theme%22%2C%22allocation%22%3A%22random%22%2C%22settings%22%3A%7B%22theme%22%3A%22historic%22%7D%7D%2C%22room%22%3A%7B%22general%22%3A%7B%22raceType%22%3A%22fun%22%2C%22participants%22%3A16%2C%22autoStart%22%3A0%7D%2C%22track%22%3A%7B%22trackId%22%3A%226e659a%22%2C%22laps%22%3A3%7D%2C%22weather%22%3A%7B%22method%22%3A%22preset%22%2C%22preset%22%3A%22s01%22%2C%22equalConditions%22%3A%22off%22%2C%22timeOfDay%22%3A%22afternoon%22%2C%22timeSpeed%22%3A1%7D%2C%22race%22%3A%7B%22startType%22%3A%22grid%22%2C%22gridOrder%22%3A%22random%22%2C%22boost%22%3A%22weak%22%2C%22slipstream%22%3A%22weak%22%2C%22visibleDamage%22%3A%22off%22%2C%22mechanicalDamage%22%3A%22none%22%2C%22grip%22%3A%22low%22%2C%22finishDelay%22%3A30%7D%2C%22penalty%22%3A%7B%22shortcut%22%3A%22off%22%2C%22wall%22%3A%22off%22%2C%22correctCourse%22%3A%22off%22%2C%22carCollision%22%3A%22off%22%2C%22pitLine%22%3A%22off%22%2C%22ghosting%22%3A%22off%22%2C%22wrongWay%22%3A%22on%22%2C%22flags%22%3A%22on%22%7D%2C%22driving%22%3A%7B%22countersteering%22%3A%22no-limit%22%2C%22asm%22%3A%22no-limit%22%2C%22drivingLine%22%3A%22no-limit%22%2C%22traction%22%3A%22no-limit%22%2C%22abs%22%3A%22no-limit%22%2C%22autoDrive%22%3A%22no-limit%22%7D%7D%7D"
+  },
+  {
+    "id": "advanced",
+    "state": {
+      "method": "advanced",
+      "allocation": "random",
+      "basic": {
+        "carTypes": "all",
+        "basePp": 500,
+        "ppRange": "normal"
+      },
+      "theme": {
+        "theme": "historic"
+      },
+      "advanced": {
+        "category": "no-limit",
+        "maximumCars": 16,
+        "carTypes": "all",
+        "manufacturers": [
+          "tnr125",
+          "tnr3",
+          "tnr153",
+          "tnr4",
+          "tnr57",
+          "tnr6",
+          "tnr158",
+          "tnr93",
+          "tnr147",
+          "tnr10",
+          "tnr65",
+          "tnr154",
+          "tnr110",
+          "tnr13",
+          "tnr33",
+          "tnr157",
+          "tnr15",
+          "tnr16",
+          "tnr135",
+          "tnr146",
+          "tnr112",
+          "tnr50",
+          "tnr21",
+          "tnr22",
+          "tnr51",
+          "tnr155",
+          "tnr161",
+          "tnr32",
+          "tnr162",
+          "tnr136",
+          "tnr151",
+          "tnr34",
+          "tnr36",
+          "tnr143",
+          "tnr119",
+          "tnr44",
+          "tnr69",
+          "tnr164",
+          "tnr134"
+        ],
+        "minimumPp": null,
+        "ppLimit": null,
+        "yearLower": null,
+        "yearUpper": null,
+        "drivetrain": "all",
+        "aspiration": "all",
+        "tireType": "default",
+        "tireCompound": "hard",
+        "bop": false
+      },
+      "room": {
+        "general": {
+          "raceType": "fun",
+          "participants": 16,
+          "autoStart": 0
+        },
+        "track": {
+          "trackId": "6e659a",
+          "laps": 3
+        },
+        "weather": {
+          "method": "preset",
+          "preset": "s01",
+          "equalConditions": "off",
+          "timeOfDay": "afternoon",
+          "timeSpeed": 1
+        },
+        "race": {
+          "startType": "grid",
+          "gridOrder": "random",
+          "boost": "weak",
+          "slipstream": "weak",
+          "visibleDamage": "off",
+          "mechanicalDamage": "none",
+          "grip": "low",
+          "finishDelay": 30
+        },
+        "penalty": {
+          "shortcut": "off",
+          "wall": "off",
+          "correctCourse": "off",
+          "carCollision": "off",
+          "pitLine": "off",
+          "ghosting": "off",
+          "wrongWay": "on",
+          "flags": "on"
+        },
+        "driving": {
+          "countersteering": "no-limit",
+          "asm": "no-limit",
+          "drivingLine": "no-limit",
+          "traction": "no-limit",
+          "abs": "no-limit",
+          "autoDrive": "no-limit"
+        },
+        "customWeather": [
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random"
+        ]
+      }
+    },
+    "fragment": "#settings=%7B%22v%22%3A6%2C%22catalog%22%3A%22gt7-2026-12-14%22%2C%22section%22%3A%22shuffle-race-room%22%2C%22shuffle%22%3A%7B%22v%22%3A2%2C%22catalog%22%3A%22gt7-2026-12-14%22%2C%22section%22%3A%22shuffle-race%22%2C%22method%22%3A%22advanced%22%2C%22allocation%22%3A%22random%22%2C%22settings%22%3A%7B%22category%22%3A%22no-limit%22%2C%22maximumCars%22%3A16%2C%22carTypes%22%3A%22FFFFF%22%2C%22manufacturers%22%3A%2255555555555555555551%22%2C%22minimumPp%22%3Anull%2C%22ppLimit%22%3Anull%2C%22yearLower%22%3Anull%2C%22yearUpper%22%3Anull%2C%22drivetrain%22%3A%22F3%22%2C%22aspiration%22%3A%22F3%22%2C%22tireType%22%3A%22default%22%2C%22bop%22%3Afalse%7D%7D%2C%22room%22%3A%7B%22general%22%3A%7B%22raceType%22%3A%22fun%22%2C%22participants%22%3A16%2C%22autoStart%22%3A0%7D%2C%22track%22%3A%7B%22trackId%22%3A%226e659a%22%2C%22laps%22%3A3%7D%2C%22weather%22%3A%7B%22method%22%3A%22preset%22%2C%22preset%22%3A%22s01%22%2C%22equalConditions%22%3A%22off%22%2C%22timeOfDay%22%3A%22afternoon%22%2C%22timeSpeed%22%3A1%7D%2C%22race%22%3A%7B%22startType%22%3A%22grid%22%2C%22gridOrder%22%3A%22random%22%2C%22boost%22%3A%22weak%22%2C%22slipstream%22%3A%22weak%22%2C%22visibleDamage%22%3A%22off%22%2C%22mechanicalDamage%22%3A%22none%22%2C%22grip%22%3A%22low%22%2C%22finishDelay%22%3A30%7D%2C%22penalty%22%3A%7B%22shortcut%22%3A%22off%22%2C%22wall%22%3A%22off%22%2C%22correctCourse%22%3A%22off%22%2C%22carCollision%22%3A%22off%22%2C%22pitLine%22%3A%22off%22%2C%22ghosting%22%3A%22off%22%2C%22wrongWay%22%3A%22on%22%2C%22flags%22%3A%22on%22%7D%2C%22driving%22%3A%7B%22countersteering%22%3A%22no-limit%22%2C%22asm%22%3A%22no-limit%22%2C%22drivingLine%22%3A%22no-limit%22%2C%22traction%22%3A%22no-limit%22%2C%22abs%22%3A%22no-limit%22%2C%22autoDrive%22%3A%22no-limit%22%7D%7D%7D"
+  },
+  {
+    "id": "ev-car-550-600",
+    "state": {
+      "method": "advanced",
+      "allocation": "random",
+      "basic": {
+        "carTypes": "all",
+        "basePp": 500,
+        "ppRange": "normal"
+      },
+      "theme": {
+        "theme": "historic"
+      },
+      "advanced": {
+        "category": "no-limit",
+        "maximumCars": 16,
+        "carTypes": [
+          "electric"
+        ],
+        "manufacturers": "all",
+        "minimumPp": 550,
+        "ppLimit": 600,
+        "yearLower": null,
+        "yearUpper": null,
+        "drivetrain": "all",
+        "aspiration": "all",
+        "tireType": "sports",
+        "tireCompound": "medium",
+        "bop": true
+      },
+      "room": {
+        "general": {
+          "raceType": "fun",
+          "participants": 16,
+          "autoStart": 5
+        },
+        "track": {
+          "trackId": "e86599",
+          "laps": 4
+        },
+        "weather": {
+          "method": "custom",
+          "preset": "s01",
+          "equalConditions": "off",
+          "timeOfDay": "earlyMorning",
+          "timeSpeed": 3
+        },
+        "race": {
+          "startType": "false-start",
+          "gridOrder": "random",
+          "boost": "weak",
+          "slipstream": "real",
+          "visibleDamage": "on",
+          "mechanicalDamage": "light",
+          "grip": "real",
+          "finishDelay": 60
+        },
+        "penalty": {
+          "shortcut": "weak",
+          "wall": "off",
+          "correctCourse": "on",
+          "carCollision": "on",
+          "pitLine": "off",
+          "ghosting": "weak",
+          "wrongWay": "on",
+          "flags": "off"
+        },
+        "driving": {
+          "countersteering": "no-limit",
+          "asm": "no-limit",
+          "drivingLine": "no-limit",
+          "traction": "no-limit",
+          "abs": "no-limit",
+          "autoDrive": "no-limit"
+        },
+        "customWeather": [
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random",
+          "random"
+        ]
+      }
+    },
+    "fragment": "#settings=%7B%22v%22%3A6%2C%22catalog%22%3A%22gt7-2026-12-14%22%2C%22section%22%3A%22shuffle-race-room%22%2C%22shuffle%22%3A%7B%22v%22%3A2%2C%22catalog%22%3A%22gt7-2026-12-14%22%2C%22section%22%3A%22shuffle-race%22%2C%22method%22%3A%22advanced%22%2C%22allocation%22%3A%22random%22%2C%22settings%22%3A%7B%22category%22%3A%22no-limit%22%2C%22maximumCars%22%3A16%2C%22carTypes%22%3A%2200100%22%2C%22manufacturers%22%3A%22FFFFFFFFFFFFFFFFFFF3%22%2C%22minimumPp%22%3A550%2C%22ppLimit%22%3A600%2C%22yearLower%22%3Anull%2C%22yearUpper%22%3Anull%2C%22drivetrain%22%3A%22F3%22%2C%22aspiration%22%3A%22F3%22%2C%22tireType%22%3A%22sports%22%2C%22tireCompound%22%3A%22medium%22%2C%22bop%22%3Atrue%7D%7D%2C%22room%22%3A%7B%22general%22%3A%7B%22raceType%22%3A%22fun%22%2C%22participants%22%3A16%2C%22autoStart%22%3A5%7D%2C%22track%22%3A%7B%22trackId%22%3A%22e86599%22%2C%22laps%22%3A4%7D%2C%22weather%22%3A%7B%22method%22%3A%22custom%22%2C%22timeOfDay%22%3A%22earlyMorning%22%2C%22timeSpeed%22%3A3%7D%2C%22race%22%3A%7B%22startType%22%3A%22false-start%22%2C%22gridOrder%22%3A%22random%22%2C%22boost%22%3A%22weak%22%2C%22slipstream%22%3A%22real%22%2C%22visibleDamage%22%3A%22on%22%2C%22mechanicalDamage%22%3A%22light%22%2C%22grip%22%3A%22real%22%2C%22finishDelay%22%3A60%7D%2C%22penalty%22%3A%7B%22shortcut%22%3A%22weak%22%2C%22wall%22%3A%22off%22%2C%22correctCourse%22%3A%22on%22%2C%22carCollision%22%3A%22on%22%2C%22pitLine%22%3A%22off%22%2C%22ghosting%22%3A%22weak%22%2C%22wrongWay%22%3A%22on%22%2C%22flags%22%3A%22off%22%7D%2C%22driving%22%3A%7B%22countersteering%22%3A%22no-limit%22%2C%22asm%22%3A%22no-limit%22%2C%22drivingLine%22%3A%22no-limit%22%2C%22traction%22%3A%22no-limit%22%2C%22abs%22%3A%22no-limit%22%2C%22autoDrive%22%3A%22no-limit%22%7D%2C%22customWeather%22%3A%5B%22random%22%2C%22random%22%2C%22random%22%2C%22random%22%2C%22random%22%2C%22random%22%2C%22random%22%2C%22random%22%2C%22random%22%2C%22random%22%5D%7D%7D"
+  }
+]

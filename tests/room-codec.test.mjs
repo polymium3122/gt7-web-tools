@@ -5,10 +5,13 @@ import { encodeActiveSnapshot, CATALOG } from '../src/sharing/codec.ts';
 import { createRoomDefaults, effectiveRoom, roomFields, roomGroups } from '../src/domain/room.ts';
 import { roomSettingsText } from '../src/sharing/room-text.ts';
 import { tracks } from '../src/domain/tracks.ts';
+import { inflateSync } from 'node:zlib';
+import { expandRoomV7 } from '../src/sharing/room-v7.ts';
 import { weatherOptions } from '../src/domain/weather.ts';
 
 const fragment=value=>'#settings='+encodeURIComponent(JSON.stringify(value));
-const wire=state=>JSON.parse(decodeURIComponent(encodeRoomSnapshot(state).slice(10)));
+// Expand current output to the historical v6 envelope for legacy-reader fixtures below.
+const wire=state=>({...expandRoomV7(JSON.parse(inflateSync(Buffer.from(encodeRoomSnapshot(state).slice('#settings=v7.'.length),'base64url')).toString('utf8'))),v:6});
 
 test('Random defaults in all custom slots but cannot be selected as a preset', () => {
   const state=createRoomEditorState();
