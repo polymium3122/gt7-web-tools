@@ -150,6 +150,10 @@ a { color: #dce977; }
 .preset-action:focus-visible::after { outline: 2px solid white; outline-offset: 5px; }
 .page-back { padding-top: 1.5rem; }
 .page-back a, #all-manufacturers { display: inline-flex; align-items: center; min-height: 44px; }
+.home-qr { margin: 3rem 0 0; text-align: center; }
+.home-qr a { display: inline-block; max-width: 100%; background: white; line-height: 0; }
+.home-qr img { display: block; width: 222px; max-width: 100%; height: auto; }
+.home-qr figcaption { margin-top: .75rem; color: #b6bdbb; font-size: .875rem; }
 .home-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
 .home-choice { display: block; padding: 2rem; text-decoration: none; border: 1px solid #353b3d; border-radius: 8px; background: #171b1d; }
 .home-choice:hover, .manufacturer-card:hover { border-color: #dce977; background: #22292c; }
