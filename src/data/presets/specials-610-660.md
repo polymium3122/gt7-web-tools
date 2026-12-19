@@ -1,7 +1,7 @@
 # Track-Weapon & SEMA Custom Monsters - PP 610-660
 
 ## Description
-Track Specials v SEMA Monsters at Grand Valley
+Track Specials v SEMA Monsters at Grand Valley - What could go wrong?
 
 ## Sample Cars
 - Mono '16

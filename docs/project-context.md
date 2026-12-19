@@ -105,7 +105,7 @@ Desktop headers cycle Default (-), Ascending (up arrow), Descending (down arrow)
 
 ## Preset maintenance
 
-22 Markdown files are checked into src/data/presets/. Eager Vite globs discover files automatically for both the preset page and editor. Each preset has a stable ID derived from its filename, title, description, collapsible sample list (initially closed), and full room state. A stretched card link opens the preset; its sample details remain independently interactive.
+29 Markdown files are checked into src/data/presets/. Eager Vite globs discover files automatically for both the preset page and editor. Each preset has a stable ID derived from its filename, title, description, collapsible sample list (initially closed), and full room state. A stretched card link opens the preset; its sample details remain independently interactive.
 
 Files use # Title, ## Description, ## Sample Cars (hyphen list), and ## Settings with field-label: value lines and optional recognized room headings. One sample is valid for one-make presets. The importer resolves labels against editor metadata, trims option-label whitespace (including the catalog's Tesla trailing space), preserves catalog order for multi-selections, and uses defaults for omitted fields. Custom Weather (Start → Finish) contains ten recognized labels separated by the arrow delimiter. Not applicable (Default tires) is accepted only for a Default tire type; its inactive compound retains the default Hard draft. Unknown/duplicate fields, unknown options, invalid bounds, and invalid slot counts fail explicitly through the normal snapshot validation.
 

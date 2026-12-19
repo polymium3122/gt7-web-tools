@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { parsePreset, presetSettingsUrl, findPresetById } from '../src/domain/preset.ts';
 import { decodeRoomSnapshot } from '../src/sharing/room-codec.ts';
+import { tracks } from '../src/domain/tracks.ts';
 import { manufacturers } from '../src/domain/manufacturers.ts';
 
 const folder = new URL('../src/data/presets/',import.meta.url);
@@ -10,9 +11,9 @@ const files = readdirSync(folder).filter(name=>name.endsWith('.md')).sort();
 const presets = files.map(file=>parsePreset(readFileSync(new URL(file,folder),'utf8'),file.replace(/\.md$/,'')));
 const get = id => presets.find(preset=>preset.id===id);
 
-test('all 22 supplied presets retain their titles, descriptions, and sample lists and produce complete valid room links', () => {
-  assert.equal(presets.length,22);
-  assert.equal(new Set(presets.map(preset=>preset.id)).size,22);
+test('all 29 supplied presets retain their titles, descriptions, and sample lists and produce complete valid room links', () => {
+  assert.equal(presets.length,29);
+  assert.equal(new Set(presets.map(preset=>preset.id)).size,29);
   for (const preset of presets) {
     const source = readFileSync(new URL(`${preset.id}.md`,folder),'utf8');
     assert.ok(source.includes(`# ${preset.title}`));
@@ -27,7 +28,7 @@ test('all 22 supplied presets retain their titles, descriptions, and sample list
     assert.deepEqual(restored.room,preset.state.room);
     assert.equal(restored.shuffle.allocation,'random');
     assert.equal(restored.room.general.autoStart,5);
-    assert.equal(restored.room.weather.method,'custom');
+    assert.equal(restored.room.weather.method,preset.id === 'old-le-mans-race-cars-680-730-66-70' ? 'preset' : 'custom');
     assert.equal(restored.room.customWeather.length,10);
     assert.equal(restored.room.race.startType,'false-start');
     assert.equal(restored.room.race.finishDelay,60);
@@ -133,4 +134,31 @@ test('British preset includes the F-Type and retains old preset links after its 
   const restored = decodeRoomSnapshot(url.hash);
   assert.equal(restored.shuffle.settings.minimumPp,590);
   assert.equal(restored.shuffle.settings.ppLimit,660);
+});
+
+
+test('seven new presets retain their distinctive bounds, car filters, tires, tracks and weather',()=>{
+  const cases = [
+    ['ev-car-550-600',550,600,null,null,['electric'],'sports','medium','Circuit Gilles-Villeneuve',4],
+    ['mustang-gr3-road-car-one-make',620,630,null,null,['road'],'sports','soft','Daytona - Tri-Oval',8],
+    ['2008-gt500',null,null,2008,2008,['gt500'],'racing','soft','Trial Mountain Circuit Reverse',5],
+    ['old-le-mans-race-cars-680-730-66-70',680,730,1966,1970,['racing'],'racing','soft','Willow Springs International Raceway - Big Willow',5],
+    ['old-road-car-470-520-50-65',470,520,1950,1965,['road'],'sports','hard','Goodwood - Motor Circuit',5],
+    ['ferrari-road-car-630-690-06',630,690,2006,null,['road'],'sports','medium','Sardegna - Road Track - B',5],
+    ['le-mans-hypercars',850,880,null,null,['le-mans'],'racing','soft','Autumn Ring - GP Reverse',3],
+  ];
+  for(const [id,min,max,lower,upper,types,tires,compound,track,laps] of cases) {
+    const {advanced:a,room:r}=get(id).state;
+    assert.deepEqual([a.minimumPp,a.ppLimit,a.yearLower,a.yearUpper,a.carTypes,a.tireType,a.tireCompound,tracks.find(t=>t.id===r.track.trackId).label,r.track.laps],[min,max,lower,upper,types,tires,compound,track,laps],id);
+    assert.equal(a.bop,true);
+  }
+  for(const [id,label] of [['mustang-gr3-road-car-one-make','Ford'],['ferrari-road-car-630-690-06','Ferrari']]) {
+    assert.deepEqual(get(id).state.advanced.manufacturers.map(id=>manufacturers.find(m=>m.id===id).label.trim()),[label]);
+  }
+  assert.equal(get('mustang-gr3-road-car-one-make').sampleCars.length,1);
+  const classic=get('old-le-mans-race-cars-680-730-66-70').state.room;
+  assert.equal(classic.weather.preset,'c06'); assert.equal(classic.weather.timeOfDay,'night');
+  assert.equal(get('ferrari-road-car-630-690-06').state.room.race.gridOrder,'lowest-pp');
+  assert.equal(get('ferrari-road-car-630-690-06').state.room.customWeather[0],'s09');
+  assert.equal(get('le-mans-hypercars').state.room.customWeather[0],'s18');
 });

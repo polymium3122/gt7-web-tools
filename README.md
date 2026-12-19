@@ -5,7 +5,7 @@ Unofficial web tools for Gran Turismo 7. Prepare Shuffle Race rooms, share confi
 ## Features
 
 - **Shuffle Race Settings:** configure every room section and share a link or readable settings text.
-- **Presets:** browse 22 ready-made configurations with sample cars, then duplicate one to make it your own.
+- **Presets:** browse 29 ready-made configurations with sample cars, then duplicate one to make it your own.
 - **Saved Room Configurations:** save, open, rename, duplicate, and delete configurations in your browser.
 - **Car List:** search 587 cars across 78 manufacturers, sort their specifications, and copy car names.
 
